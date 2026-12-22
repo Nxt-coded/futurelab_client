@@ -194,6 +194,37 @@ export function useClassroomCourse(courseKey: string, totalLevels: number) {
         localStorage.removeItem(syncQueueKey);
         setQueuedSyncCount(0);
         toast.success(`Synced ${queue.length} offline mission${queue.length > 1 ? 's' : ''}!`);
+      } else if (res.status === 404) {
+        // Fallback when remote server has not yet deployed /api/classrooms: sync passed attempts to /api/analytics/log
+        const passedItems = queue.filter((item) => item.passed);
+        for (const item of passedItems) {
+          const earnedStars = item.requiresConcept
+            ? item.usedTargetConcept && item.statementCount <= item.parStatements
+              ? 3
+              : item.usedTargetConcept
+              ? 2
+              : 1
+            : item.statementCount <= item.parStatements
+            ? 3
+            : 2;
+          await fetch(`${API_BASE_URL}/api/analytics/log`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-auth-token': token,
+            },
+            body: JSON.stringify({
+              type: 'game',
+              title: `${item.courseKey.toUpperCase()}: ${item.levelTitle}`,
+              category: item.concept || 'Coding',
+              points: earnedStars * 10,
+              duration: Math.max(1, Math.round((item.timeSpentSec || 60) / 60)),
+              score: earnedStars === 3 ? 100 : earnedStars === 2 ? 80 : 30,
+            }),
+          }).catch(() => {});
+        }
+        localStorage.removeItem(syncQueueKey);
+        setQueuedSyncCount(0);
       }
     } catch {
       // Still offline; will retry next online event

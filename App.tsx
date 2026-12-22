@@ -297,21 +297,39 @@ const App: React.FC = () => {
     };
   }, [isAuthenticated, userData?._id, forceLogoutAndRefresh]);
 
-  // Scale-friendly Heartbeat (60s) + Focus/Visibility check + Cross-Tab logout sync
-  // Socket.IO handles instant admin deletions; 60s heartbeat catches direct DB deletions cleanly at scale
+  // Scale-friendly Heartbeat (60s) + Active Study Time tracking + Focus/Visibility check + Cross-Tab logout sync
+  // Socket.IO handles instant admin deletions; 60s heartbeat catches direct DB deletions & logs active lab minutes
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    const verifySession = async () => {
+    let lastInteractionAt = Date.now();
+    const markInteraction = () => {
+      lastInteractionAt = Date.now();
+    };
+
+    const verifySession = async (isPeriodicTick = false) => {
       const token = localStorage.getItem("token");
       if (!token) {
         forceLogoutAndRefresh("Your session has ended.");
         return;
       }
+      // Count active study minute only on periodic 60s ticks while tab is visible and user interacted in last 3 mins
+      const isActivelyStudying =
+        isPeriodicTick &&
+        document.visibilityState === "visible" &&
+        Date.now() - lastInteractionAt <= 3 * 60 * 1000;
+
       try {
         const res = await fetch(`${API_BASE_URL}/api/user/heartbeat`, {
           method: "POST",
-          headers: { "x-auth-token": token },
+          headers: {
+            "Content-Type": "application/json",
+            "x-auth-token": token,
+          },
+          body: JSON.stringify({
+            active: isActivelyStudying,
+            activeMinutes: isActivelyStudying ? 1 : 0,
+          }),
         });
         if (res.status === 401 || res.status === 403 || res.status === 404) {
           forceLogoutAndRefresh("Your account has been deleted or deactivated.");
@@ -323,7 +341,8 @@ const App: React.FC = () => {
 
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === "visible") {
-        verifySession();
+        markInteraction();
+        verifySession(false);
       }
     };
 
@@ -333,14 +352,24 @@ const App: React.FC = () => {
       }
     };
 
-    verifySession();
-    const interval = setInterval(verifySession, 60000);
+    verifySession(false);
+    const interval = setInterval(() => verifySession(true), 60000);
+    window.addEventListener("pointerdown", markInteraction, { passive: true });
+    window.addEventListener("keydown", markInteraction, { passive: true });
+    window.addEventListener("scroll", markInteraction, { passive: true });
+    window.addEventListener("touchstart", markInteraction, { passive: true });
+    window.addEventListener("mousemove", markInteraction, { passive: true });
     window.addEventListener("focus", onVisibilityOrFocus);
     document.addEventListener("visibilitychange", onVisibilityOrFocus);
     window.addEventListener("storage", onStorage);
 
     return () => {
       clearInterval(interval);
+      window.removeEventListener("pointerdown", markInteraction);
+      window.removeEventListener("keydown", markInteraction);
+      window.removeEventListener("scroll", markInteraction);
+      window.removeEventListener("touchstart", markInteraction);
+      window.removeEventListener("mousemove", markInteraction);
       window.removeEventListener("focus", onVisibilityOrFocus);
       document.removeEventListener("visibilitychange", onVisibilityOrFocus);
       window.removeEventListener("storage", onStorage);

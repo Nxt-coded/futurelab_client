@@ -32,13 +32,12 @@ function toLocalDateKey(d: Date): string {
 }
 
 /**
- * Merges server /api/analytics with local per-student course progress (Concept Quest, NanoQuest, PyQuest)
- * and server recentActivities so dashboards reflect ALL coding games, quizzes, and today's work accurately.
+ * Normalizes server /api/analytics response deterministically using ONLY database records
+ * (never browser-specific localStorage) so every browser and device displays identical stats.
  */
 function buildHydratedDashboardData(
   serverData: DashboardData | null,
-  timeframe: "today" | "week" | "month",
-  userId: string
+  timeframe: "today" | "week" | "month"
 ): DashboardData {
   const now = new Date();
   const startDate = new Date(now);
@@ -84,7 +83,7 @@ function buildHydratedDashboardData(
     }
   }
 
-  // Copy existing server bucket values when dates/labels match
+  // Copy authoritative server bucket values
   if (serverData?.studyData?.length) {
     for (const s of serverData.studyData) {
       const match =
@@ -110,94 +109,68 @@ function buildHydratedDashboardData(
     return buckets.find((b) => b.date === key);
   };
 
-  // Collect server recent activities
+  // Authoritative server recent activities only (zero localStorage drift across browsers)
   const activities: NonNullable<DashboardData["recentActivities"]> = [
     ...(serverData?.recentActivities || []),
   ];
-  const seenTitles = new Set(activities.map((a) => a.title.toLowerCase()));
 
-  // Read local per-student progress caches (e.g., fl_progress_<userId>_conceptquest)
-  const prefix = `fl_progress_${userId}_`;
-  let localPoints = 0;
-  let localMinutes = 0;
-  let localScoreSum = 0;
-  let localScoredCount = 0;
-  let localCompletedTasks = 0;
-
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || !key.startsWith(prefix)) continue;
-      const courseKey = key.slice(prefix.length);
-      const parsed = JSON.parse(localStorage.getItem(key) || "{}");
-      for (const rec of Object.values<any>(parsed)) {
-        if (!rec || (!rec.bestStars && !rec.attempts)) continue;
-        const playedAt = rec.lastPlayedAt ? new Date(rec.lastPlayedAt) : null;
-        const validPlayedAt = playedAt && !isNaN(playedAt.getTime()) ? playedAt : null;
-        const title = `${courseKey.toUpperCase()}: ${rec.levelTitle || `Level ${rec.levelNumber}`}`;
-
-        if (!seenTitles.has(title.toLowerCase())) {
-          seenTitles.add(title.toLowerCase());
-          activities.push({
-            id: `local_${courseKey}_${rec.levelNumber}`,
-            title,
-            type: "game",
-            category: rec.concept || courseKey,
-            icon: rec.bestStars > 0 ? "⭐" : "🧩",
-            reward: (rec.bestStars || 0) * 10,
-            score: rec.gradePoints || (rec.bestStars || 0) * 33,
-            stars: rec.bestStars || 0,
-            createdAt: validPlayedAt ? validPlayedAt.toISOString() : "",
-          });
-
-          if (validPlayedAt && validPlayedAt >= startDate) {
-            const pts = rec.bestStars > 0 ? rec.bestStars * 10 : 5;
-            const mins = Math.max(2, Math.round((rec.timeSpentSec || 120) / 60));
-            localPoints += pts;
-            localMinutes += mins;
-            if (rec.bestStars > 0) {
-              localCompletedTasks += 1;
-              localScoreSum += rec.gradePoints || rec.bestStars * 33;
-              localScoredCount += 1;
-            }
-            const b = findBucket(validPlayedAt);
-            if (b) {
-              b.points += pts;
-              b.tasks += rec.bestStars > 0 ? 1 : 0;
-              b.hours = Number((b.hours + mins / 60).toFixed(2));
-            }
-          }
-        }
-      }
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-
-  // Also backfill chart if server returned recentActivities (e.g. games/quizzes) that older server analytics.js ignored in summary/chart
   const serverPoints = Number(serverData?.summary?.techChamp) || 0;
   const serverEfficiency = Number(serverData?.summary?.efficiency) || 0;
   const serverHours = Number(serverData?.summary?.labHours) || 0;
   const serverChartHasData = buckets.some((b) => b.points > 0 || b.hours > 0);
 
-  if (!serverChartHasData && (serverData?.recentActivities?.length || 0) > 0) {
-    for (const act of serverData!.recentActivities!) {
+  let derivedPoints = 0;
+  let derivedMinutes = 0;
+  let derivedCompletedTasks = 0;
+  let derivedScoreSum = 0;
+  let derivedScoredCount = 0;
+
+  // Deterministic backfill ONLY from server recentActivities when an older server payload omits summary/chart for games
+  if (!serverChartHasData && activities.length > 0) {
+    for (const act of activities) {
       const dt = new Date(act.createdAt);
-      if (dt >= startDate) {
-        const pts = Number(act.reward) || 10;
-        localPoints += pts;
-        localMinutes += 3;
-        localCompletedTasks += 1;
-        if (act.score && act.score > 0) {
-          localScoreSum += Math.min(100, act.score);
-          localScoredCount += 1;
-        }
-        const b = findBucket(dt);
-        if (b) {
-          b.points += pts;
-          b.tasks += 1;
-          b.hours = Number((b.hours + 3 / 60).toFixed(2));
-        }
+      if (isNaN(dt.getTime()) || dt < startDate) continue;
+      const pts = Number(act.reward) || 10;
+      const mins = Math.max(1, Number((act as any).duration) || 3);
+      derivedPoints += pts;
+      derivedMinutes += mins;
+      derivedCompletedTasks += 1;
+
+      const explicitScore = Number(act.score) || 0;
+      if (explicitScore > 0) {
+        derivedScoreSum += Math.min(100, explicitScore);
+        derivedScoredCount += 1;
+      } else if (typeof act.stars === "number" && act.stars > 0) {
+        derivedScoreSum += act.stars === 3 ? 100 : act.stars === 2 ? 80 : 60;
+        derivedScoredCount += 1;
+      } else if (pts > 0) {
+        derivedScoreSum += pts >= 30 ? 100 : pts >= 20 ? 85 : 75;
+        derivedScoredCount += 1;
+      }
+
+      const b = findBucket(dt);
+      if (b) {
+        b.points += pts;
+        b.tasks += 1;
+        b.hours = Number((b.hours + mins / 60).toFixed(2));
+      }
+    }
+  } else if (serverEfficiency === 0 && activities.length > 0) {
+    // If server returned chart/points without computing efficiency for game completions, derive consistently from server activities
+    for (const act of activities) {
+      const dt = new Date(act.createdAt);
+      if (isNaN(dt.getTime()) || dt < startDate) continue;
+      const explicitScore = Number(act.score) || 0;
+      const pts = Number(act.reward) || 0;
+      if (explicitScore > 0) {
+        derivedScoreSum += Math.min(100, explicitScore);
+        derivedScoredCount += 1;
+      } else if (typeof act.stars === "number" && act.stars > 0) {
+        derivedScoreSum += act.stars === 3 ? 100 : act.stars === 2 ? 80 : 60;
+        derivedScoredCount += 1;
+      } else if (pts > 0) {
+        derivedScoreSum += pts >= 30 ? 100 : pts >= 20 ? 85 : 75;
+        derivedScoredCount += 1;
       }
     }
   }
@@ -208,38 +181,38 @@ function buildHydratedDashboardData(
     return tb - ta;
   });
 
-  const mergedPoints = serverPoints + localPoints;
+  const finalPoints = serverPoints > 0 ? serverPoints : derivedPoints;
   const serverMinutes =
     serverData?.summary?.labMinutes !== undefined
       ? serverData.summary.labMinutes
       : Math.round(serverHours * 60);
-  const totalMinutes = serverMinutes + localMinutes;
-  const mergedHours = Number((totalMinutes / 60).toFixed(1));
+  const totalMinutes = serverMinutes > 0 ? serverMinutes : derivedMinutes;
+  const finalHours = Number((totalMinutes / 60).toFixed(1));
+  const serverCompletedTasks = Number(serverData?.summary?.completedTasks) || 0;
+  const finalCompletedTasks = serverCompletedTasks > 0 ? serverCompletedTasks : derivedCompletedTasks;
 
-  const mergedEfficiency =
-    serverEfficiency > 0 && localScoredCount > 0
-      ? Math.round((serverEfficiency + localScoreSum / localScoredCount) / 2)
-      : serverEfficiency > 0
+  const finalEfficiency =
+    serverEfficiency > 0
       ? serverEfficiency
-      : localScoredCount > 0
-      ? Math.round(localScoreSum / localScoredCount)
+      : derivedScoredCount > 0
+      ? Math.round(derivedScoreSum / derivedScoredCount)
       : 0;
 
-  const mergedGpa =
-    Number(serverData?.summary?.gpa) > 0 && localScoredCount === 0
+  const finalGpa =
+    Number(serverData?.summary?.gpa) > 0
       ? serverData!.summary.gpa
-      : mergedEfficiency > 0
-      ? ((mergedEfficiency / 100) * 4).toFixed(2)
+      : finalEfficiency > 0
+      ? ((finalEfficiency / 100) * 4).toFixed(2)
       : "0.00";
 
   return {
     summary: {
-      gpa: mergedGpa,
-      techChamp: mergedPoints,
-      labHours: mergedHours,
+      gpa: finalGpa,
+      techChamp: finalPoints,
+      labHours: finalHours,
       labMinutes: totalMinutes,
-      efficiency: mergedEfficiency,
-      completedTasks: (serverData?.summary?.completedTasks || 0) + localCompletedTasks,
+      efficiency: finalEfficiency,
+      completedTasks: finalCompletedTasks,
     },
     studyData: buckets.map(({ label, date, hours, points, tasks }) => ({
       label,
@@ -360,7 +333,6 @@ const Dashboard: React.FC<{
   };
 
   useEffect(() => {
-    const uid = String(userData?._id || (userData as any)?.id || "guest");
     const fetchDashboardData = async () => {
       setIsLoading(true);
       try {
@@ -372,13 +344,13 @@ const Dashboard: React.FC<{
         );
         if (response.ok) {
           const result = await response.json();
-          setData(buildHydratedDashboardData(result, timeframe, uid));
+          setData(buildHydratedDashboardData(result, timeframe));
         } else {
-          setData(buildHydratedDashboardData(null, timeframe, uid));
+          setData(buildHydratedDashboardData(null, timeframe));
         }
       } catch (err) {
         console.error("Error fetching dashboard data:", err);
-        setData(buildHydratedDashboardData(null, timeframe, uid));
+        setData(buildHydratedDashboardData(null, timeframe));
       } finally {
         setIsLoading(false);
       }
@@ -620,7 +592,10 @@ const Dashboard: React.FC<{
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data?.studyData || []}>
+                <AreaChart
+                  data={data?.studyData || []}
+                  margin={{ top: 10, right: 8, left: 0, bottom: 4 }}
+                >
                   <defs>
                     <linearGradient id="colorStudy" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
@@ -632,17 +607,38 @@ const Dashboard: React.FC<{
                     </linearGradient>
                   </defs>
                   <CartesianGrid
+                    yAxisId="hours"
                     strokeDasharray="3 3"
-                    vertical={false}
+                    vertical={true}
+                    horizontal={true}
                     stroke="#334155"
+                    strokeOpacity={0.7}
                   />
                   <XAxis
                     dataKey="label"
-                    axisLine={false}
-                    tickLine={false}
+                    axisLine={{ stroke: "#475569", strokeWidth: 1 }}
+                    tickLine={{ stroke: "#475569" }}
                     tick={{ fill: "#64748b", fontSize: 11, fontWeight: "bold" }}
                   />
-                  <YAxis hide />
+                  <YAxis
+                    yAxisId="hours"
+                    orientation="left"
+                    width={42}
+                    axisLine={{ stroke: "#475569", strokeWidth: 1 }}
+                    tickLine={{ stroke: "#475569" }}
+                    tick={{ fill: "#818cf8", fontSize: 10, fontWeight: "bold" }}
+                    tickFormatter={(v: number) => `${Number(v).toFixed(1)}h`}
+                    domain={[0, (dataMax: number) => Math.max(0.5, Number((dataMax * 1.25).toFixed(2)))]}
+                  />
+                  <YAxis
+                    yAxisId="points"
+                    orientation="right"
+                    width={40}
+                    axisLine={{ stroke: "#475569", strokeWidth: 1 }}
+                    tickLine={{ stroke: "#475569" }}
+                    tick={{ fill: "#22d3ee", fontSize: 10, fontWeight: "bold" }}
+                    domain={[0, (dataMax: number) => Math.max(50, Math.ceil(dataMax * 1.2))]}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: "#0f172a",
@@ -651,8 +647,21 @@ const Dashboard: React.FC<{
                       color: "#f8fafc",
                       fontWeight: "bold",
                     }}
+                    formatter={(value: any, name: any) => {
+                      if (name === "Study Hours") {
+                        const hrs = Number(value) || 0;
+                        const mins = Math.round(hrs * 60);
+                        if (mins === 0) return ["0m", "Study Time"];
+                        if (mins < 60) return [`${mins}m (${hrs.toFixed(2)}h)`, "Study Time"];
+                        const h = Math.floor(mins / 60);
+                        const m = mins % 60;
+                        return [m > 0 ? `${h}h ${m}m` : `${h}h`, "Study Time"];
+                      }
+                      return [`${Number(value) || 0} pts`, name];
+                    }}
                   />
                   <Area
+                    yAxisId="hours"
                     type="monotone"
                     dataKey="hours"
                     name="Study Hours"
@@ -662,6 +671,7 @@ const Dashboard: React.FC<{
                     fill="url(#colorStudy)"
                   />
                   <Area
+                    yAxisId="points"
                     type="monotone"
                     dataKey="points"
                     name="Tasks Points"
