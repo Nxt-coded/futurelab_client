@@ -11,6 +11,7 @@ import {
 } from './codeDungeon/dungeonEngine';
 import { DUNGEON_LEVELS } from './codeDungeon/dungeonLevels';
 import DungeonCanvas, { DungeonHeroChoice } from './codeDungeon/DungeonCanvas';
+import DungeonWorldMap from './codeDungeon/DungeonWorldMap';
 import { playDungeonSfx, setDungeonMusic } from './codeDungeon/dungeonAudio';
 
 type TypingMode = 'standard' | 'min_adv' | 'super_adv';
@@ -43,7 +44,8 @@ const CodeDungeon: React.FC = () => {
   const [frameIdx, setFrameIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const [showMapModal, setShowMapModal] = useState(false);
+  const [viewMode, setViewMode] = useState<'map' | 'level'>('map');
+  const [lastClearedLevelId, setLastClearedLevelId] = useState<number | null>(null);
   const [showHintsModal, setShowHintsModal] = useState(false);
   const [showLearnModal, setShowLearnModal] = useState(false);
   const [hintTier, setHintTier] = useState<1 | 2 | 3>(1);
@@ -270,15 +272,37 @@ const CodeDungeon: React.FC = () => {
         onManualSync={classroom.flushOfflineQueue}
       />
 
-      {/* Main Medieval RPG Frame — Playful Kid-Friendly Storybook Fonts */}
-      <div className="font-kids rounded-2xl overflow-hidden border-2 border-[#4a3728] bg-[#211912] shadow-2xl relative">
+      {/* Main View: Interactive Isometric Dungeon World Map OR Active Dungeon Chamber */}
+      {viewMode === 'map' ? (
+        <DungeonWorldMap
+          levels={DUNGEON_LEVELS}
+          progressByLevel={classroom.progressByLevel}
+          getLevelLockReason={classroom.getLevelLockReason}
+          heroChoice={heroChoice}
+          onSelectHero={setHeroChoice}
+          sfxOn={sfxOn}
+          onToggleSfx={() => setSfxOn((v) => !v)}
+          musicOn={musicOn}
+          onToggleMusic={() => setMusicOn((v) => !v)}
+          lastClearedLevelId={lastClearedLevelId}
+          onPlayLevel={(idx) => {
+            setCurrentIdx(idx);
+            setViewMode('level');
+          }}
+        />
+      ) : (
+      <div className="font-kids theme-preserve-dark rounded-2xl overflow-hidden border-2 border-[#4a3728] bg-[#211912] shadow-2xl relative">
         {/* ── TOP MEDIEVAL OAK HEADER BAR (matches screenshot!) ────────────── */}
         <div className="px-4 py-2.5 bg-gradient-to-b from-[#3d2c1e] to-[#271c13] border-b-2 border-[#140e09] flex flex-wrap items-center justify-between gap-2.5">
           {/* Left: MAP button + Level arrows */}
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowMapModal(true)}
+              onClick={() => {
+                stopPlayback();
+                setShowVictoryModal(false);
+                setViewMode('map');
+              }}
               className="px-3 py-1.5 rounded-lg bg-[#523b28] hover:bg-[#664a32] border border-[#7c5c40] text-amber-100 text-xs font-extrabold tracking-wide shadow flex items-center gap-1.5 transition"
             >
               <span>◄</span>
@@ -743,73 +767,6 @@ const CodeDungeon: React.FC = () => {
           </div>
         </div>
 
-        {/* ── CAMPAIGN MAP MODAL (12 LEVELS) ───────────────────────────────── */}
-        {showMapModal && (
-          <div className="absolute inset-0 z-[200] bg-[#16100b] p-6 flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#4a3728] pb-4 mb-5">
-              <div>
-                <h3 className="text-xl font-black text-amber-100">🗺️ Dungeons of Eldergard — Campaign Map</h3>
-                <p className="text-xs text-amber-200/70">
-                  Master Python &amp; JavaScript methods, arguments, combat strings, loops, variables &amp; enemy sensors!
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowMapModal(false)}
-                className="px-4 py-2 rounded-xl bg-[#3d2c1e] border border-[#6e543c] text-amber-100 text-xs font-bold"
-              >
-                ✕ Close
-              </button>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 overflow-y-auto pr-1">
-              {DUNGEON_LEVELS.map((l, idx) => {
-                const lock = classroom.getLevelLockReason(l.id);
-                const unlocked = lock === null;
-                const best = classroom.progressByLevel[l.id]?.bestStars || 0;
-                return (
-                  <button
-                    key={l.id}
-                    type="button"
-                    disabled={!unlocked}
-                    onClick={() => {
-                      setCurrentIdx(idx);
-                      setShowMapModal(false);
-                    }}
-                    className={`p-4 rounded-2xl border text-left flex flex-col justify-between h-28 transition ${
-                      idx === currentIdx
-                        ? 'bg-amber-500/20 border-amber-400'
-                        : unlocked
-                        ? 'bg-[#261c14] border-[#4a3728] hover:border-amber-400/60'
-                        : 'bg-[#140e0a] border-[#261c14] opacity-40 cursor-not-allowed'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full">
-                      <span className="text-[11px] font-black text-amber-300">LV {l.id}</span>
-                      {unlocked ? (
-                        <span className="text-xs">
-                          {[1, 2, 3].map((s) => (
-                            <span key={s} className={best >= s ? 'text-amber-400' : 'text-[#4a3728]'}>
-                              ★
-                            </span>
-                          ))}
-                        </span>
-                      ) : (
-                        <span>🔒</span>
-                      )}
-                    </div>
-                    <div>
-                      <div className="text-xs font-black text-amber-50 line-clamp-1">{l.title}</div>
-                      <span className="text-[10px] text-amber-200/70 block line-clamp-1">
-                        {l.concept}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {/* ── LEARN MODAL (Concept Guide, Objective & Expected Outcome) ─────── */}
         {showLearnModal && (
           <div
@@ -941,23 +898,34 @@ const CodeDungeon: React.FC = () => {
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  disabled={!isLast && nextLock !== null}
                   onClick={() => {
-                    if (!isLast) {
-                      setCurrentIdx((i) => i + 1);
-                    } else {
-                      toast.success('You conquered all 12 Dungeons of Eldergard! ⚔️🏆');
-                      setShowVictoryModal(false);
+                    setLastClearedLevelId(level.id);
+                    setShowVictoryModal(false);
+                    stopPlayback();
+                    setViewMode('map');
+                    if (isLast) {
+                      toast.success('You conquered all 12 chambers of Dungeon of Lagos! ⚔️🏆');
                     }
                   }}
-                  className="w-full py-3.5 rounded-xl bg-[#4f9f44] hover:bg-[#438a39] disabled:opacity-40 text-white font-black text-sm shadow-lg"
+                  className="w-full py-3.5 rounded-xl bg-[#4f9f44] hover:bg-[#438a39] text-white font-black text-sm shadow-lg"
                 >
                   {isLast
-                    ? '🏆 Campaign Complete!'
-                    : nextLock
-                    ? '🔒 Next Chamber Locked'
-                    : `Next Chamber: Lv ${level.id + 1} →`}
+                    ? '🏆 Return to Victory Map!'
+                    : '🗺️ Continue on Dungeon Map →'}
                 </button>
+                {!isLast && nextLock === null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLastClearedLevelId(level.id);
+                      setShowVictoryModal(false);
+                      setCurrentIdx((i) => i + 1);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-[#3d2c1e] hover:bg-[#523b28] border border-[#7c5c40] text-amber-100 font-bold text-xs"
+                  >
+                    ⚡ Quick-Jump to Lv {level.id + 1}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowVictoryModal(false)}
@@ -970,6 +938,7 @@ const CodeDungeon: React.FC = () => {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };

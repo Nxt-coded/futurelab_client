@@ -164,9 +164,10 @@ const AdminSuperTestDashboard: React.FC<AdminSuperTestDashboardProps> = ({
 
   const fetchDashboardData = async () => {
     try {
+      const authHeaders = { "x-auth-token": localStorage.getItem("token") || "" };
       const [resResults, resTests] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/super-test/results/${schoolId}`),
-        fetch(`${API_BASE_URL}/api/super-test/school/${schoolId}`),
+        fetch(`${API_BASE_URL}/api/super-test/results/${schoolId}`, { headers: authHeaders }),
+        fetch(`${API_BASE_URL}/api/super-test/school/${schoolId}`, { headers: authHeaders }),
       ]);
       const dataResults = await resResults.json();
       const dataTests = await resTests.json();
@@ -201,6 +202,7 @@ const AdminSuperTestDashboard: React.FC<AdminSuperTestDashboardProps> = ({
         `${API_BASE_URL}/api/super-test/results/${resultId}`,
         {
           method: "DELETE",
+          headers: { "x-auth-token": localStorage.getItem("token") || "" },
         },
       );
       const data = await res.json();
@@ -277,7 +279,10 @@ const AdminSuperTestDashboard: React.FC<AdminSuperTestDashboardProps> = ({
 
       const res = await fetch(url, {
         method: method,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-auth-token": localStorage.getItem("token") || "",
+        },
         body: JSON.stringify({
           title: newTestTitle,
           schoolId,
@@ -505,7 +510,10 @@ const AdminSuperTestDashboard: React.FC<AdminSuperTestDashboardProps> = ({
                               try {
                                 const res = await fetch(
                                   `${API_BASE_URL}/api/super-test/${t._id}`,
-                                  { method: "DELETE" },
+                                  {
+                                    method: "DELETE",
+                                    headers: { "x-auth-token": localStorage.getItem("token") || "" },
+                                  },
                                 );
                                 const data = await res.json();
                                 if (data.success) fetchDashboardData();

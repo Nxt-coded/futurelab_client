@@ -69,7 +69,7 @@ export const DUNGEON_LEVELS: DungeonLevel[] = [
   // ── LEVEL 1: Exact tribute to "Dungeons of Kithgard" screenshot! ─────────
   {
     id: 1,
-    title: 'Dungeons of Eldergard',
+    title: 'Dungeon of Lagos',
     concept: 'Basic Syntax & Methods',
     campaignAct: 'Act I · Dungeon Basics',
     introSpeech: 'Move towards the gem — watch out for the wall spikes!',
@@ -298,7 +298,7 @@ export const DUNGEON_LEVELS: DungeonLevel[] = [
   // ── LEVEL 6: Kithgard Librarian (hero.say) ───────────────────────────────
   {
     id: 6,
-    title: 'Eldergard Librarian',
+    title: 'Lagos Librarian',
     concept: 'Strings & hero.say()',
     campaignAct: 'Act II · Sword & Speech',
     introSpeech: 'The ancient Library Gate only opens when you whisper "Hush" with hero.say()!',

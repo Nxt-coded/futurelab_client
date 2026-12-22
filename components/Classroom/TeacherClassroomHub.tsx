@@ -123,11 +123,11 @@ interface SubmissionDetail {
 }
 
 const COURSE_OPTIONS = [
-  { key: 'codedungeon', label: 'Dungeons of Eldergard (12 RPG Levels)', totalLevels: 12 },
+  { key: 'codedungeon', label: 'Dungeon of Lagos (12 RPG Levels)', totalLevels: 12 },
   { key: 'gardenquest', label: 'Sunflower Maze (30 Levels · 6 Curves)', totalLevels: 30 },
   { key: 'conceptquest', label: 'Concept Quest (45 Levels)', totalLevels: 45 },
   { key: 'webcraft', label: 'Web Craft Studio (24 HTML/CSS Briefs)', totalLevels: 24 },
-  { key: 'htmlrescue', label: 'HTML Site Rescue (10 Cases)', totalLevels: 10 },
+  { key: 'htmlrescue', label: 'HTML Site Rescue (50 Cases · 5 Wards)', totalLevels: 50 },
   { key: 'bughospital', label: 'Bug Hospital (12 Cases)', totalLevels: 12 },
   { key: 'codebeats', label: 'Code Beats (10 Tracks)', totalLevels: 10 },
   { key: 'nanoquest', label: 'Nano Quest', totalLevels: NANO_LEVELS.length },

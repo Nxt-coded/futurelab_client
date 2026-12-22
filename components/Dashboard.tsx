@@ -132,7 +132,8 @@ function buildHydratedDashboardData(
       const parsed = JSON.parse(localStorage.getItem(key) || "{}");
       for (const rec of Object.values<any>(parsed)) {
         if (!rec || (!rec.bestStars && !rec.attempts)) continue;
-        const playedAt = rec.lastPlayedAt ? new Date(rec.lastPlayedAt) : now;
+        const playedAt = rec.lastPlayedAt ? new Date(rec.lastPlayedAt) : null;
+        const validPlayedAt = playedAt && !isNaN(playedAt.getTime()) ? playedAt : null;
         const title = `${courseKey.toUpperCase()}: ${rec.levelTitle || `Level ${rec.levelNumber}`}`;
 
         if (!seenTitles.has(title.toLowerCase())) {
@@ -146,10 +147,10 @@ function buildHydratedDashboardData(
             reward: (rec.bestStars || 0) * 10,
             score: rec.gradePoints || (rec.bestStars || 0) * 33,
             stars: rec.bestStars || 0,
-            createdAt: playedAt.toISOString(),
+            createdAt: validPlayedAt ? validPlayedAt.toISOString() : "",
           });
 
-          if (playedAt >= startDate) {
+          if (validPlayedAt && validPlayedAt >= startDate) {
             const pts = rec.bestStars > 0 ? rec.bestStars * 10 : 5;
             const mins = Math.max(2, Math.round((rec.timeSpentSec || 120) / 60));
             localPoints += pts;
@@ -159,7 +160,7 @@ function buildHydratedDashboardData(
               localScoreSum += rec.gradePoints || rec.bestStars * 33;
               localScoredCount += 1;
             }
-            const b = findBucket(playedAt);
+            const b = findBucket(validPlayedAt);
             if (b) {
               b.points += pts;
               b.tasks += rec.bestStars > 0 ? 1 : 0;
@@ -201,7 +202,11 @@ function buildHydratedDashboardData(
     }
   }
 
-  activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  activities.sort((a, b) => {
+    const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return tb - ta;
+  });
 
   const mergedPoints = serverPoints + localPoints;
   const serverMinutes =
@@ -672,7 +677,7 @@ const Dashboard: React.FC<{
         </div>
 
         {/* Quest Log / Resources */}
-        <div className="bg-indigo-600 p-8 rounded-[2rem] shadow-2xl shadow-indigo-500/20 relative overflow-hidden flex flex-col">
+        <div className="theme-preserve-dark bg-indigo-600 p-8 rounded-[2rem] shadow-2xl shadow-indigo-500/20 relative overflow-hidden flex flex-col">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <svg
               className="w-32 h-32 text-white"
@@ -714,7 +719,7 @@ const Dashboard: React.FC<{
                     <div className="px-2 py-0.5 rounded bg-amber-400 text-amber-900 text-[9px] font-black uppercase">
                       {res.reward}
                     </div>
-                    <span className="text-[10px] text-indigo-500 bg-white px-2 py-0.5 rounded font-black">
+                    <span className="text-[10px] !text-indigo-700 bg-white px-2 py-0.5 rounded font-black">
                       {res.estimatedTime}
                     </span>
                   </div>
@@ -781,7 +786,11 @@ const Dashboard: React.FC<{
                         {act.category || act.type || "Coding"}
                       </span>
                       <span>•</span>
-                      <span>{moment(act.createdAt).fromNow()}</span>
+                      <span>
+                        {act.createdAt && !isNaN(new Date(act.createdAt).getTime())
+                          ? moment(act.createdAt).fromNow()
+                          : "Completed"}
+                      </span>
                     </div>
                   </div>
                 </div>

@@ -4,6 +4,7 @@ import { NavigationItem, User } from "../types";
 import LogoutConfirmationModal from "./LogoutConfirmationModal";
 import PoweredByNext from "./PoweredByNext";
 import TermPlanModal from "./TermPlanModal";
+import { useTheme } from "../contexts/ThemeContext";
 
 interface SidebarProps {
   activeTab: NavigationItem;
@@ -29,9 +30,31 @@ const Sidebar: React.FC<SidebarProps> = ({
   userData,
 }) => {
   const [isLogoutModalOpen, setIsLogoutModalOpen] = React.useState(false);
-  const navItems: { id: NavigationItem; label?: string; icon: React.ReactNode }[] = [
+  const { resolvedTheme, setPreference } = useTheme();
+
+  // Compute real earned badges from actual user XP and role (never fake hardcoded badges)
+  const earnedBadges = React.useMemo(() => {
+    const badges: string[] = [];
+    const pts = userData?.totalPoints || 0;
+    if (userData?.isAdmin) badges.push("PLATFORM ADMIN");
+    else if (userData?.isSchoolAdmin) badges.push("SCHOOL ADMIN");
+    else if (userData?.isInstructor) badges.push("INSTRUCTOR");
+
+    if (pts >= 1000) badges.push("LEGENDARY CODER");
+    else if (pts >= 500) badges.push("CODE ARCHITECT");
+    else if (pts >= 200) badges.push("RISING BUILDER");
+    else if (pts >= 50) badges.push("ACTIVE LEARNER");
+    else badges.push("NEW EXPLORER");
+
+    if (pts >= 100) badges.push(`${pts.toLocaleString()} XP`);
+    return badges.slice(0, 3);
+  }, [userData]);
+
+  type NavSection = "Learn" | "Practice" | "Tools" | "Teach" | "Manage";
+  const navItems: { id: NavigationItem; label?: string; section: NavSection; icon: React.ReactNode }[] = [
     {
       id: "Hub",
+      section: "Learn",
       icon: (
         <svg
           className="w-5 h-5"
@@ -50,6 +73,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Courses",
+      section: "Learn",
       icon: (
         <svg
           className="w-5 h-5"
@@ -68,6 +92,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Assignments",
+      section: "Learn",
       icon: (
         <svg
           className="w-5 h-5"
@@ -86,6 +111,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Focus",
+      section: "Tools",
       icon: (
         <svg
           className="w-5 h-5"
@@ -140,6 +166,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     // },
     {
       id: "Junior Code",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -158,6 +185,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Code Battle",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -176,6 +204,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Super Test",
+      section: "Learn",
       icon: (
         <svg
           className="w-5 h-5"
@@ -195,6 +224,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     {
       id: "Games",
       label: "Fun Activities",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -219,6 +249,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Coding Engine",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -255,6 +286,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     // },
     {
       id: "Engine Blocks",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -273,6 +305,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "ML4Kids",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -291,6 +324,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "NEXT Teach",
+      section: "Learn",
       icon: (
         <svg
           className="w-5 h-5"
@@ -309,6 +343,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Projects",
+      section: "Practice",
       icon: (
         <svg
           className="w-5 h-5"
@@ -327,6 +362,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Blog",
+      section: "Tools",
       icon: (
         <svg
           className="w-5 h-5"
@@ -345,6 +381,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Trainers",
+      section: "Tools",
       icon: (
         <svg
           className="w-5 h-5"
@@ -363,6 +400,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Settings",
+      section: "Tools",
       icon: (
         <svg
           className="w-5 h-5"
@@ -387,6 +425,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: "Utilities",
+      section: "Tools",
       icon: (
         <svg
           className="w-5 h-5"
@@ -414,6 +453,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   if (userData?.isAdmin || userData?.isInstructor) {
     navItems.push({
       id: "Admin Users",
+      section: "Manage",
       icon: (
         <svg
           className="w-5 h-5"
@@ -432,6 +472,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     });
     navItems.push({
       id: "Write Blog",
+      section: "Teach",
       icon: (
         <svg
           className="w-5 h-5"
@@ -453,6 +494,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   if (userData?.isInstructor || userData?.isSchoolAdmin || userData?.isAdmin) {
     navItems.push({
       id: "Classroom",
+      section: "Teach",
       icon: (
         <svg
           className="w-5 h-5"
@@ -471,6 +513,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     });
     navItems.push({
       id: "Reports",
+      section: "Teach",
       icon: (
         <svg
           className="w-5 h-5"
@@ -492,6 +535,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   if (userData?.isSchoolAdmin) {
     navItems.push({
       id: "School Registry",
+      section: "Manage",
       icon: (
         <svg
           className="w-5 h-5"
@@ -555,7 +599,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </p>
 
         <div className="hidden md:flex flex-wrap gap-2 mt-4 justify-center">
-          {MOCK_STUDENT.achievements.map((ach) => (
+          {earnedBadges.map((ach) => (
             <span
               key={ach}
               className="px-2 py-1 bg-slate-900 text-indigo-300 text-[9px] font-bold uppercase tracking-wider rounded-md border border-slate-700"
@@ -665,27 +709,75 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setActiveTab(item.id)}
-            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all ${activeTab === item.id
-              ? "bg-slate-700/50 text-indigo-400 shadow-inner"
-              : "text-slate-500 hover:bg-slate-700/30 hover:text-slate-300"
-              }`}
-          >
-            <div
-              className={`${activeTab === item.id ? "text-indigo-400" : "text-slate-600"}`}
-            >
-              {item.icon}
+      <nav className="flex-1 px-4 py-5 space-y-5 overflow-y-auto">
+        {(["Learn", "Practice", "Teach", "Manage", "Tools"] as NavSection[]).map((section) => {
+          const sectionItems = navItems.filter((item) => item.section === section);
+          if (sectionItems.length === 0) return null;
+          return (
+            <div key={section} className="space-y-1">
+              <div className="px-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1.5">
+                {section}
+              </div>
+              {sectionItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl transition-all ${activeTab === item.id
+                    ? "bg-slate-700/50 text-indigo-400 shadow-inner"
+                    : "text-slate-500 hover:bg-slate-700/30 hover:text-slate-300"
+                    }`}
+                >
+                  <span className="flex items-center space-x-3">
+                    <span className={`${activeTab === item.id ? "text-indigo-400" : "text-slate-600"}`}>
+                      {item.icon}
+                    </span>
+                    <span className="font-bold text-sm tracking-wide">{item.label || item.id}</span>
+                  </span>
+                  {item.id === "Focus" && timerState.isActive && (
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-black tabular-nums">
+                      {formatTime(timerState.timeLeft)}
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
-            <span className="font-bold text-sm tracking-wide">{item.label || item.id}</span>
-          </button>
-        ))}
+          );
+        })}
       </nav>
 
-      <div className="p-4 border-t border-slate-700/50">
+      <div className="p-4 border-t border-slate-700/50 space-y-2.5">
+        {/* Light / Dark Mode Switcher */}
+        <div
+          className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/70 border border-slate-700/60"
+          role="group"
+          aria-label="Theme mode"
+        >
+          <button
+            type="button"
+            onClick={() => setPreference("light")}
+            className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+              resolvedTheme === "light"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <span>☀️</span>
+            <span>Light</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreference("dark")}
+            className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+              resolvedTheme === "dark"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <span>🌙</span>
+            <span>Dark</span>
+          </button>
+        </div>
+
         <button
           onClick={() => setIsLogoutModalOpen(true)}
           className="w-full flex items-center space-x-3 px-4 py-3 text-slate-500 hover:text-rose-400 hover:bg-rose-400/10 rounded-xl transition-all font-bold text-sm"

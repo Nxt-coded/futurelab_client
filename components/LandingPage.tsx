@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import PartnershipCarousel from "./PartnershipCarousel";
+import LegalModal, { LegalTab } from "./LegalModal";
 import { API_BASE_URL } from "../App";
 import BlogPost from "./Blog/BlogPost";
 import PoweredByNext from "./PoweredByNext";
@@ -443,6 +444,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroIn, setHeroIn] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/blog`)
@@ -1599,14 +1601,45 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <div className="pt-8 border-t border-white/[0.05] text-center">
-            <p className="text-slate-600 text-sm font-medium">
+          <div className="pt-8 border-t border-white/[0.05] flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <p className="text-slate-500 text-sm font-medium">
               © {new Date().getFullYear()} FutureLab: A NEXT Project. All rights
               reserved.
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-bold text-slate-400">
+              <button
+                type="button"
+                onClick={() => setLegalTab("privacy")}
+                className="hover:text-white transition-colors"
+              >
+                Privacy Policy
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalTab("terms")}
+                className="hover:text-white transition-colors"
+              >
+                Terms of Service
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalTab("refund")}
+                className="hover:text-white transition-colors"
+              >
+                Refund Policy
+              </button>
+              <a
+                href="mailto:support@futurelab.ng"
+                className="hover:text-white transition-colors"
+              >
+                Contact Support
+              </a>
+            </div>
           </div>
         </div>
       </footer>
+
+      {legalTab && <LegalModal initialTab={legalTab} onClose={() => setLegalTab(null)} />}
 
       {/* ══════════════════════════════════════════════════════════════════════
           TRAINER DETAIL MODAL

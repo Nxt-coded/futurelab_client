@@ -27,6 +27,15 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [pendingRoleChange, setPendingRoleChange] = useState<{
+    userId: string;
+    userName: string;
+    role: 'isAdmin' | 'isSchoolAdmin' | 'isInstructor';
+    roleLabel: string;
+    currentValue: boolean;
+  } | null>(null);
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
+  const [showPendingOnly, setShowPendingOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalUsers, setTotalUsers] = useState(0);
@@ -99,19 +108,42 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
     }
   };
 
-  const handleToggleRole = async (userId: string, role: 'isAdmin' | 'isSchoolAdmin' | 'isInstructor', currentValue: boolean) => {
+  const requestToggleRole = (
+    user: User,
+    role: 'isAdmin' | 'isSchoolAdmin' | 'isInstructor',
+    currentValue: boolean
+  ) => {
+    const roleLabel =
+      role === 'isAdmin'
+        ? 'Platform Super Admin'
+        : role === 'isSchoolAdmin'
+        ? 'School Admin'
+        : 'Instructor / Trainer';
+    setPendingRoleChange({
+      userId: user._id,
+      userName: user.fullName || (user as any).FullName || user.email || 'this user',
+      role,
+      roleLabel,
+      currentValue,
+    });
+  };
+
+  const confirmToggleRole = async () => {
+    if (!pendingRoleChange) return;
+    setIsUpdatingRole(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/api/user/role/${userId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/user/role/${pendingRoleChange.userId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'x-auth-token': localStorage.getItem('token') || ''
         },
-        body: JSON.stringify({ [role]: !currentValue })
+        body: JSON.stringify({ [pendingRoleChange.role]: !pendingRoleChange.currentValue })
       });
 
       if (response.ok) {
-        toast.success(`Role updated successfully`);
+        toast.success(`Role updated for ${pendingRoleChange.userName}`);
+        setPendingRoleChange(null);
         fetchUsers();
       } else {
         const errData = await response.json();
@@ -119,6 +151,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
       }
     } catch (err) {
       toast.error('Error connecting to server');
+    } finally {
+      setIsUpdatingRole(false);
     }
   };
 
@@ -697,10 +731,10 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
               </div>
             </div>
             <button 
-              onClick={() => setSearchTerm('isPending:true')} // This doesn't work yet but looks good
+              onClick={() => setShowPendingOnly(prev => !prev)}
               className="px-8 py-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black rounded-2xl transition-all shadow-lg shadow-amber-500/20 uppercase text-xs tracking-widest"
             >
-              Review Now
+              {showPendingOnly ? 'Show All Users' : 'Review Now'}
             </button>
           </div>
         </div>
@@ -749,20 +783,67 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
         </div>
       )}
 
+      {/* Role Change Confirmation Modal */}
+      {pendingRoleChange && (
+        <div className="fixed inset-0 z-[125] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-slate-800 border border-slate-700 w-full max-w-md rounded-[2.5rem] p-8 md:p-10 shadow-2xl">
+            <div className="w-14 h-14 bg-amber-500/20 rounded-2xl flex items-center justify-center text-amber-400 text-2xl mb-5">
+              🛡️
+            </div>
+            <h2 className="text-2xl font-black text-white tracking-tight mb-2">
+              {pendingRoleChange.currentValue ? 'Revoke' : 'Grant'} {pendingRoleChange.roleLabel}?
+            </h2>
+            <p className="text-slate-400 text-sm leading-relaxed mb-8">
+              You are about to{' '}
+              <strong className="text-white">
+                {pendingRoleChange.currentValue ? 'remove' : 'assign'} {pendingRoleChange.roleLabel}
+              </strong>{' '}
+              permissions for <strong className="text-white">{pendingRoleChange.userName}</strong>.
+              {pendingRoleChange.role === 'isAdmin' && !pendingRoleChange.currentValue && (
+                <span className="block mt-2 text-rose-400 font-bold">
+                  Warning: Platform Super Admins can manage all schools, billing, and delete any user.
+                </span>
+              )}
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setPendingRoleChange(null)}
+                className="flex-1 py-3.5 bg-slate-900 text-slate-300 font-black rounded-xl border border-slate-700 hover:bg-slate-700 transition uppercase tracking-widest text-[10px]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isUpdatingRole}
+                onClick={confirmToggleRole}
+                className={`flex-1 py-3.5 font-black rounded-xl transition uppercase tracking-widest text-[10px] text-white disabled:opacity-50 ${
+                  pendingRoleChange.role === 'isAdmin'
+                    ? 'bg-rose-600 hover:bg-rose-500'
+                    : 'bg-indigo-600 hover:bg-indigo-500'
+                }`}
+              >
+                {isUpdatingRole ? 'Updating...' : 'Confirm Change'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* User Table */}
       <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-[3rem] overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-slate-700/50">
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">User Details</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Institution / School</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Level / Grade</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Learning Track</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Avg Mastery</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Status</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Joined</th>
-                <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Actions</th>
+                <th className="sticky left-0 z-20 bg-slate-900/95 backdrop-blur-md px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-r border-slate-700/40">User Details</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Institution / School</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Level / Grade</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Learning Track</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Avg Mastery</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Status</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Joined</th>
+                <th className="px-8 py-6 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700/30">
@@ -772,18 +853,18 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                     Scanning neural network for user data...
                   </td>
                 </tr>
-              ) : users.length === 0 ? (
+              ) : (showPendingOnly ? users.filter(u => u.isInstructorPending && !u.isInstructor) : users).length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-10 py-20 text-center text-slate-500 font-bold italic">
                     No users found matching your search criteria.
                   </td>
                 </tr>
               ) : (
-                users.map((user) => {
+                (showPendingOnly ? users.filter(u => u.isInstructorPending && !u.isInstructor) : users).map((user) => {
                   const statusInfo = getUserOnlineStatus(user);
                   return (
                     <tr key={user._id} className="group hover:bg-slate-700/20 transition-colors">
-                      <td className="px-10 py-6">
+                      <td className="sticky left-0 z-10 bg-slate-900/95 backdrop-blur-md px-8 py-6 border-r border-slate-700/30">
                         <div className="flex items-center space-x-4">
                           <div className="relative flex-shrink-0">
                             <div className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-slate-700 bg-slate-900">
@@ -890,7 +971,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                         {userData?.isAdmin && !isSchoolContext ? (
                           <>
                             <button 
-                              onClick={() => handleToggleRole(user._id, 'isAdmin', user.isAdmin)}
+                              onClick={() => requestToggleRole(user, 'isAdmin', user.isAdmin)}
                               className={`w-[110px] text-center px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
                                 user.isAdmin 
                                   ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 hover:bg-rose-500/30' 
@@ -900,7 +981,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               Admin
                             </button>
                             <button 
-                              onClick={() => handleToggleRole(user._id, 'isSchoolAdmin', !!user.isSchoolAdmin)}
+                              onClick={() => requestToggleRole(user, 'isSchoolAdmin', !!user.isSchoolAdmin)}
                               className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
                                 user.isSchoolAdmin 
                                   ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30' 
@@ -910,7 +991,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               School Admin
                             </button>
                             <button 
-                              onClick={() => handleToggleRole(user._id, 'isInstructor', !!user.isInstructor)}
+                              onClick={() => requestToggleRole(user, 'isInstructor', !!user.isInstructor)}
                               className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
                                 user.isInstructor 
                                   ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30' 
@@ -921,7 +1002,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                             </button>
                             {!user.isInstructor && (
                               <button 
-                                onClick={() => handleToggleRole(user._id, 'isInstructor', false)}
+                                onClick={() => requestToggleRole(user, 'isInstructor', false)}
                                 className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
                                   user.isInstructorPending 
                                     ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30 animate-pulse active:scale-95' 
@@ -964,7 +1045,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                           <div className="flex items-center space-x-2">
                             {user.isInstructorPending && !user.isInstructor && (
                               <button 
-                                onClick={() => handleToggleRole(user._id, 'isInstructor', false)}
+                                onClick={() => requestToggleRole(user, 'isInstructor', false)}
                                 className="px-4 py-3 bg-amber-500 text-slate-900 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20 flex items-center space-x-2 animate-in zoom-in-95"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>

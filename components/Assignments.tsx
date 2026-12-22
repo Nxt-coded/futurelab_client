@@ -16,36 +16,59 @@ interface Question {
 const CBTModal: React.FC<{ 
   assignment: Assignment; 
   onClose: () => void;
-  onComplete: (score: number) => void;
+  onComplete: (result: { score: number; answers: Record<number, number>; alreadySaved?: boolean }) => void;
 }> = ({ assignment, onClose, onComplete }) => {
   const questions = assignment.questions || [];
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+  // Scale timer proportionally: 90 seconds per question (minimum 5 minutes)
+  const [timeLeft, setTimeLeft] = useState(() => Math.max(300, questions.length * 90));
   const [isFinished, setIsFinished] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverResult, setServerResult] = useState<{ score: number; earnedPoints: number; correctCount?: number } | null>(null);
 
   useEffect(() => {
+    if (isFinished || isSubmitting) return;
     const timer = setInterval(() => {
       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     if (timeLeft === 0) handleSubmit();
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [timeLeft, isFinished, isSubmitting]);
 
   const handleSelect = (optionIdx: number) => {
     setAnswers({ ...answers, [currentQuestionIdx]: optionIdx });
   };
 
-  const handleSubmit = () => {
-    setIsFinished(true);
-  };
+  const handleSubmit = async () => {
+    if (isSubmitting || isFinished) return;
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/assignments/${assignment.id || (assignment as any)._id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': localStorage.getItem('token') || '',
+        },
+        body: JSON.stringify({ answers }),
+      });
 
-  const calculateScore = () => {
-    let scoreCount = 0;
-    questions.forEach((q, idx) => {
-      if (answers[idx] === q.correctAnswer) scoreCount++;
-    });
-    return Math.round((scoreCount / questions.length) * 100);
+      if (response.ok) {
+        const data = await response.json();
+        const finalScore = typeof data.score === 'number' ? data.score : 0;
+        const earned = typeof data.earnedPoints === 'number' ? data.earnedPoints : Math.round((assignment.points || 50) * (finalScore / 100));
+        setServerResult({ score: finalScore, earnedPoints: earned, correctCount: data.correctCount });
+        setIsFinished(true);
+        toast.success('Quiz graded and saved!');
+      } else {
+        const err = await response.json().catch(() => ({}));
+        toast.error(err.message || 'Could not submit quiz. Please try again.');
+      }
+    } catch {
+      toast.error('Network error while submitting quiz.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const formatTime = (seconds: number) => {
@@ -55,7 +78,8 @@ const CBTModal: React.FC<{
   };
 
   if (isFinished) {
-    const score = calculateScore();
+    const score = serverResult?.score ?? 0;
+    const earnedXP = serverResult?.earnedPoints ?? Math.round((assignment.points || 50) * (score / 100));
     return (
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-in fade-in duration-300">
         <div className="bg-slate-800 w-full max-w-lg rounded-[3rem] p-10 border border-slate-700 shadow-2xl text-center space-y-8">
@@ -68,13 +92,15 @@ const CBTModal: React.FC<{
           </div>
           <div className="bg-slate-900 rounded-3xl p-8 border border-slate-700">
              <div className="text-5xl font-black text-indigo-400 mb-2">{score}%</div>
-             <p className="text-xs font-black text-slate-500 uppercase tracking-widest">Mastery Score</p>
+             <p className="text-xs font-black text-slate-500 uppercase tracking-widest">
+               {serverResult?.correctCount !== undefined ? `${serverResult.correctCount} / ${questions.length} Correct` : 'Mastery Score'}
+             </p>
              <div className="mt-6 flex justify-center space-x-3">
-                <div className="px-4 py-2 bg-emerald-500/10 text-emerald-400 text-[10px] font-black uppercase rounded-lg border border-emerald-500/20">+{Math.round(assignment.points * (score/100))} EXP Earned</div>
+                <div className="px-4 py-2 bg-emerald-500/10 text-emerald-400 text-[10px] font-black uppercase rounded-lg border border-emerald-500/20">+{earnedXP} EXP Earned</div>
              </div>
           </div>
           <button 
-            onClick={() => { onComplete(score); onClose(); }}
+            onClick={() => { onComplete({ score, answers, alreadySaved: true }); onClose(); }}
             className="w-full py-4 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 transition-all active:scale-95"
           >
             Return to Tracker
@@ -167,10 +193,10 @@ const CBTModal: React.FC<{
            {currentQuestionIdx === questions.length - 1 ? (
              <button 
                onClick={handleSubmit}
-               disabled={answers[currentQuestionIdx] === undefined}
+               disabled={answers[currentQuestionIdx] === undefined || isSubmitting}
                className="px-10 py-3 bg-emerald-600 text-white font-black rounded-xl shadow-xl shadow-emerald-600/20 hover:bg-emerald-500 transition-all active:scale-95 disabled:opacity-50"
              >
-               Finalize & Submit
+               {isSubmitting ? 'Grading...' : 'Finalize & Submit'}
              </button>
            ) : (
              <button 
@@ -190,9 +216,19 @@ const CBTModal: React.FC<{
 interface AssignmentsProps {
   userData: User | null;
   onUpdate: () => void;
+  onStartPowerHour?: () => void;
 }
 
-const Assignments: React.FC<AssignmentsProps> = ({ userData, onUpdate }) => {
+function isAssignmentOverdue(dueDate?: string): boolean {
+  if (!dueDate) return false;
+  const parsed = new Date(dueDate);
+  if (isNaN(parsed.getTime())) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return parsed < today;
+}
+
+const Assignments: React.FC<AssignmentsProps> = ({ userData, onUpdate, onStartPowerHour }) => {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeCbt, setActiveCbt] = useState<Assignment | null>(null);
@@ -230,7 +266,12 @@ const Assignments: React.FC<AssignmentsProps> = ({ userData, onUpdate }) => {
     }
   };
 
-  const handleComplete = async (score: number) => {
+  const handleComplete = async (result: { score: number; answers: Record<number, number>; alreadySaved?: boolean }) => {
+    if (result.alreadySaved) {
+      fetchAssignments();
+      onUpdate();
+      return;
+    }
     if (activeCbt) {
       try {
         const response = await fetch(`${API_BASE_URL}/api/assignments/${activeCbt.id || (activeCbt as any)._id}`, {
@@ -239,10 +280,7 @@ const Assignments: React.FC<AssignmentsProps> = ({ userData, onUpdate }) => {
             'Content-Type': 'application/json',
             'x-auth-token': localStorage.getItem('token') || '',
           },
-          body: JSON.stringify({ 
-            score, 
-            status: score >= 70 ? 'Completed' : 'In Progress' 
-          }),
+          body: JSON.stringify({ answers: result.answers }),
         });
 
         if (response.ok) {
@@ -348,6 +386,11 @@ const Assignments: React.FC<AssignmentsProps> = ({ userData, onUpdate }) => {
                         <span className="text-slate-500 text-xs font-black uppercase tracking-widest">{task.subject}</span>
                         <div className="w-1 h-1 bg-slate-700 rounded-full"></div>
                         <span className="text-slate-500 text-xs font-medium">Due: {task.dueDate}</span>
+                        {!isDone && isAssignmentOverdue(task.dueDate) && (
+                          <span className="px-2 py-0.5 bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-black uppercase rounded-md">
+                            Overdue
+                          </span>
+                        )}
                         <div className="w-1 h-1 bg-slate-700 rounded-full"></div>
                         <span className="text-indigo-400 text-xs font-black">{task.points} EXP</span>
                         {(userData?.isAdmin || userData?.isInstructor) && (
@@ -467,7 +510,18 @@ const Assignments: React.FC<AssignmentsProps> = ({ userData, onUpdate }) => {
             <h3 className="text-3xl font-black text-white mb-2 tracking-tight">Ready for a Sprint?</h3>
             <p className="text-indigo-100 font-medium text-lg">Batch your small coding tasks and get <span className="text-white font-black underline decoration-white/30 underline-offset-4">+50 bonus XP</span>.</p>
          </div>
-         <button className="relative z-10 px-10 py-5 bg-white text-indigo-600 font-black rounded-[1.5rem] shadow-xl hover:scale-105 active:scale-95 transition-all text-sm uppercase tracking-widest">Start Power Hour</button>
+         <button
+           onClick={() => {
+             if (onStartPowerHour) {
+               onStartPowerHour();
+             } else {
+               toast.success('Power Hour ready — open Focus Zone to begin!');
+             }
+           }}
+           className="relative z-10 px-10 py-5 bg-white !text-indigo-700 font-black rounded-[1.5rem] shadow-xl hover:scale-105 active:scale-95 transition-all text-sm uppercase tracking-widest"
+         >
+           Start Power Hour
+         </button>
       </div>
 
       {/* CBT Modal */}

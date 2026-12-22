@@ -1,71 +1,198 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
+import { io } from "socket.io-client";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./components/Dashboard";
-import AiTips from "./components/AiTips";
-import Assignments from "./components/Assignments";
-import Analytics from "./components/Analytics";
-import SubjectsPage from "./components/SubjectsPage";
-import Focus from "./components/Focus";
 import LandingPage from "./components/LandingPage";
 import Auth from "./components/Auth";
-import Settings from "./components/Settings";
-import AdminUsers from "./components/AdminUsers";
-import CodingEngine from "./components/CodingEngine";
-import EngineBlocks from "./components/EngineBlocks";
-import ML4Kids from "./components/ML4Kids";
-import NextTeach from "./components/NextTeach";
-import Projects from "./components/Projects";
-import Utilities from "./components/Utilities";
-import JuniorCode from "./components/JuniorCode";
-import CodeBattle from "./components/CodeBattle";
-import SuperTestStudentWrapper from "./components/SuperTestStudentWrapper";
-import AdminSuperTestDashboard from "./components/AdminSuperTestDashboard";
-import BlogList from "./components/Blog/BlogList";
-import BlogPost from "./components/Blog/BlogPost";
-import BlogDashboard from "./components/Blog/BlogDashboard";
-import LearningPath from "./components/LearningPath";
-import TermsFocus from "./components/TermsFocus";
-import TermPlan from "./components/TermPlan";
-import InstructorReportForm from "./components/InstructorReportForm";
-import AdminReportDashboard from "./components/AdminReportDashboard";
-import TeacherClassroomHub from "./components/Classroom/TeacherClassroomHub";
 import ErrorBoundary from "./components/ErrorBoundary";
-
-import GameCenter from "./components/Game/GameCenter";
-import PaymentPlan from "./components/PaymentPlan";
-import AllTrainers from "./components/AllTrainers";
+import PoweredByNext from "./components/PoweredByNext";
 import { NavigationItem, User } from "./types";
 import toast, { Toaster } from "react-hot-toast";
-import PoweredByNext from "./components/PoweredByNext";
+import { useTheme } from "./contexts/ThemeContext";
+
+// Lazy-loaded feature chunks for fast initial mobile/school loads
+const Assignments = lazy(() => import("./components/Assignments"));
+const Analytics = lazy(() => import("./components/Analytics"));
+const SubjectsPage = lazy(() => import("./components/SubjectsPage"));
+const Focus = lazy(() => import("./components/Focus"));
+const Settings = lazy(() => import("./components/Settings"));
+const AdminUsers = lazy(() => import("./components/AdminUsers"));
+const CodingEngine = lazy(() => import("./components/CodingEngine"));
+const EngineBlocks = lazy(() => import("./components/EngineBlocks"));
+const ML4Kids = lazy(() => import("./components/ML4Kids"));
+const NextTeach = lazy(() => import("./components/NextTeach"));
+const Projects = lazy(() => import("./components/Projects"));
+const Utilities = lazy(() => import("./components/Utilities"));
+const JuniorCode = lazy(() => import("./components/JuniorCode"));
+const CodeBattle = lazy(() => import("./components/CodeBattle"));
+const SuperTestStudentWrapper = lazy(() => import("./components/SuperTestStudentWrapper"));
+const AdminSuperTestDashboard = lazy(() => import("./components/AdminSuperTestDashboard"));
+const BlogList = lazy(() => import("./components/Blog/BlogList"));
+const BlogPost = lazy(() => import("./components/Blog/BlogPost"));
+const BlogDashboard = lazy(() => import("./components/Blog/BlogDashboard"));
+const LearningPath = lazy(() => import("./components/LearningPath"));
+const TermPlan = lazy(() => import("./components/TermPlan"));
+const InstructorReportForm = lazy(() => import("./components/InstructorReportForm"));
+const AdminReportDashboard = lazy(() => import("./components/AdminReportDashboard"));
+const TeacherClassroomHub = lazy(() => import("./components/Classroom/TeacherClassroomHub"));
+const GameCenter = lazy(() => import("./components/Game/GameCenter"));
+const PaymentPlan = lazy(() => import("./components/PaymentPlan"));
+const AllTrainers = lazy(() => import("./components/AllTrainers"));
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   "https://futurelab-main-be-y6hd.onrender.com";
 
+// Bidirectional slug mapping so browser Back/Forward and deep links work cleanly
+const TAB_TO_HASH: Record<NavigationItem, string> = {
+  Hub: "hub",
+  Courses: "courses",
+  Assignments: "assignments",
+  Focus: "focus",
+  "AI Study Coach": "ai-coach",
+  "Learning Path": "learning-path",
+  "Junior Code": "junior-code",
+  "Code Battle": "code-battle",
+  "Super Test": "super-test",
+  Games: "fun-activities",
+  "Coding Engine": "coding-engine",
+  Analytics: "analytics",
+  "Engine Blocks": "engine-blocks",
+  ML4Kids: "ml4kids",
+  "NEXT Teach": "next-teach",
+  Projects: "projects",
+  Blog: "blog",
+  Trainers: "trainers",
+  Settings: "settings",
+  Utilities: "utilities",
+  "Admin Users": "admin-users",
+  "Write Blog": "write-blog",
+  Classroom: "classroom",
+  Reports: "reports",
+  "School Registry": "school-registry",
+  "Term Plan": "term-plan",
+};
+
+const HASH_TO_TAB: Record<string, NavigationItem> = Object.entries(TAB_TO_HASH).reduce(
+  (acc, [tab, slug]) => {
+    acc[slug] = tab as NavigationItem;
+    return acc;
+  },
+  {} as Record<string, NavigationItem>
+);
+
+function getInitialTabFromHash(): NavigationItem {
+  try {
+    const raw = window.location.hash.replace(/^#\/?/, "").toLowerCase();
+    if (raw && HASH_TO_TAB[raw]) return HASH_TO_TAB[raw];
+  } catch {
+    // ignore
+  }
+  return "Hub";
+}
+
+function clearPrivateDeviceStorage() {
+  try {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userData");
+    localStorage.removeItem("isAdmin");
+    localStorage.removeItem("petx_period_data");
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith("fl_private_") || k === "selectedInstructor")) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    sessionStorage.removeItem("pendingSignupUserData");
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const PageLoader: React.FC = () => (
+  <div className="flex flex-col items-center justify-center py-32 gap-4">
+    <div className="w-10 h-10 border-4 border-indigo-500/25 border-t-indigo-500 rounded-full animate-spin" />
+    <p className="text-slate-400 text-xs font-black uppercase tracking-widest animate-pulse">
+      Loading module...
+    </p>
+  </div>
+);
+
 const App: React.FC = () => {
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [isAuthenticated, setIsAuthenticated] = useState(
     !!localStorage.getItem("token"),
   );
   const [authMode, setAuthMode] = useState<"login" | "signup" | null>(null);
-  const [activeTab, setActiveTab] = useState<NavigationItem>("Hub");
+  const [activeTab, setActiveTabState] = useState<NavigationItem>(getInitialTabFromHash);
   const [tabResetKey, setTabResetKey] = useState(0);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedBlogPostSlug, setSelectedBlogPostSlug] = useState<
-    string | null
-  >(null);
+  const [selectedBlogPostSlug, setSelectedBlogPostSlug] = useState<string | null>(null);
   const [showAllTrainers, setShowAllTrainers] = useState(false);
   const [userData, setUserData] = useState<User | null>(() => {
-    const saved = localStorage.getItem("userData");
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem("userData");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isForcingLogoutRef = useRef(false);
   const [showPayment, setShowPayment] = useState(false);
-  const [paymentContext, setPaymentContext] = useState<"signup" | "trainer">(
-    "signup",
-  );
+  const [paymentContext, setPaymentContext] = useState<"signup" | "trainer">("signup");
   const [pendingUserData, setPendingUserData] = useState<any>(null);
+
+  // Sync activeTab changes with URL hash so browser Back/Forward works cleanly
+  const setActiveTab = useCallback((tab: NavigationItem) => {
+    setActiveTabState(tab);
+    try {
+      const slug = TAB_TO_HASH[tab] || "hub";
+      const targetHash = `#${slug}`;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState(null, "", targetHash);
+      }
+    } catch {
+      // ignore history errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = getInitialTabFromHash();
+      setActiveTabState(next);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", onHashChange);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("popstate", onHashChange);
+    };
+  }, []);
+
+  // Immediately clear session + private device data and refresh to logged-out state when account is deleted/revoked
+  const forceLogoutAndRefresh = useCallback((reason?: string) => {
+    if (isForcingLogoutRef.current) return;
+    isForcingLogoutRef.current = true;
+    clearPrivateDeviceStorage();
+    try {
+      sessionStorage.setItem(
+        "fl_logout_notice",
+        reason || "Your account is no longer active. You have been logged out."
+      );
+    } catch {
+      // ignore
+    }
+    setIsAuthenticated(false);
+    setUserData(null);
+    setShowPayment(false);
+    setAuthMode(null);
+    window.location.replace("/");
+  }, []);
 
   // Focus Timer Global State
   const [timeLeft, setTimeLeft] = useState(25 * 60);
@@ -83,11 +210,8 @@ const App: React.FC = () => {
         const data = await response.json();
         setUserData(data);
         localStorage.setItem("userData", JSON.stringify(data));
-      } else if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userData");
-        setIsAuthenticated(false);
-        setUserData(null);
+      } else if (response.status === 401 || response.status === 403 || response.status === 404) {
+        forceLogoutAndRefresh("Your account is no longer active. You have been logged out.");
       }
     } catch (err) {
       console.error("Error fetching user data:", err);
@@ -95,6 +219,17 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
+    // Show one-time notice if redirected after automatic forced logout
+    try {
+      const notice = sessionStorage.getItem("fl_logout_notice");
+      if (notice) {
+        sessionStorage.removeItem("fl_logout_notice");
+        toast.error(notice, { duration: 5000 });
+      }
+    } catch {
+      // ignore
+    }
+
     const checkAuth = async () => {
       const token = localStorage.getItem("token");
       if (token) {
@@ -107,11 +242,8 @@ const App: React.FC = () => {
             setUserData(data);
             localStorage.setItem("userData", JSON.stringify(data));
             setIsAuthenticated(true);
-          } else if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("userData");
-            setIsAuthenticated(false);
-            setUserData(null);
+          } else if (response.status === 401 || response.status === 403 || response.status === 404) {
+            forceLogoutAndRefresh("Your account has been removed or deactivated.");
           }
         } catch (error) {
           console.error("Auth check failed (network/server error)", error);
@@ -128,33 +260,131 @@ const App: React.FC = () => {
         setPendingUserData(parsed);
         setShowPayment(true);
         setAuthMode(null);
-      } catch (e) { }
+      } catch {
+        // ignore
+      }
     }
 
     checkAuth();
-  }, []);
+  }, [forceLogoutAndRefresh]);
 
-  // Periodic Heartbeat to maintain online status
+  // Real-time Socket.IO listener for instant force-logout when an admin deletes this account
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const uid = userData?._id || (userData as any)?.id;
+    if (!uid) return;
+
+    const socket = io(API_BASE_URL, {
+      transports: ["websocket", "polling"],
+      reconnection: true,
+    });
+
+    const registerUserRoom = () => {
+      socket.emit("user:register", { userId: String(uid) });
+    };
+
+    socket.on("connect", registerUserRoom);
+    socket.on("user:force_logout", (payload?: { reason?: string }) => {
+      forceLogoutAndRefresh(
+        payload?.reason || "Your account has been removed by an administrator."
+      );
+    });
+
+    return () => {
+      socket.off("connect", registerUserRoom);
+      socket.off("user:force_logout");
+      socket.disconnect();
+    };
+  }, [isAuthenticated, userData?._id, forceLogoutAndRefresh]);
+
+  // Scale-friendly Heartbeat (60s) + Focus/Visibility check + Cross-Tab logout sync
+  // Socket.IO handles instant admin deletions; 60s heartbeat catches direct DB deletions cleanly at scale
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    const sendHeartbeat = async () => {
+    const verifySession = async () => {
       const token = localStorage.getItem("token");
-      if (!token) return;
+      if (!token) {
+        forceLogoutAndRefresh("Your session has ended.");
+        return;
+      }
       try {
-        await fetch(`${API_BASE_URL}/api/user/heartbeat`, {
+        const res = await fetch(`${API_BASE_URL}/api/user/heartbeat`, {
           method: "POST",
           headers: { "x-auth-token": token },
         });
-      } catch (e) {
-        // Silent catch for background heartbeat
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
+          forceLogoutAndRefresh("Your account has been deleted or deactivated.");
+        }
+      } catch {
+        // Ignore transient offline/network errors so offline students aren't kicked out
       }
     };
 
-    sendHeartbeat();
-    const interval = setInterval(sendHeartbeat, 30000);
-    return () => clearInterval(interval);
-  }, [isAuthenticated]);
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        verifySession();
+      }
+    };
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "token" && !e.newValue) {
+        forceLogoutAndRefresh("You have been logged out.");
+      }
+    };
+
+    verifySession();
+    const interval = setInterval(verifySession, 60000);
+    window.addEventListener("focus", onVisibilityOrFocus);
+    document.addEventListener("visibilitychange", onVisibilityOrFocus);
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", onVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", onVisibilityOrFocus);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [isAuthenticated, forceLogoutAndRefresh]);
+
+  // Global fetch interceptor: verifies session on 401 before forcing logout so transient sub-endpoint errors never wipe unsaved student work
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const originalFetch = window.fetch.bind(window);
+    let verifying401 = false;
+
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await originalFetch(input, init);
+      try {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        const isApiCall = url.startsWith(API_BASE_URL);
+        const isAuthEndpoint = url.includes("/api/auth/") || url.includes("/api/user/me");
+        const token = localStorage.getItem("token");
+        if (isApiCall && !isAuthEndpoint && token && response.status === 401 && !verifying401) {
+          verifying401 = true;
+          originalFetch(`${API_BASE_URL}/api/user/me`, {
+            headers: { "x-auth-token": token },
+          })
+            .then((meRes) => {
+              if (meRes.status === 401 || meRes.status === 403 || meRes.status === 404) {
+                forceLogoutAndRefresh("Your account is no longer active. You have been logged out.");
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              verifying401 = false;
+            });
+        }
+      } catch {
+        // never interfere with normal fetch resolution
+      }
+      return response;
+    };
+
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, [isAuthenticated, forceLogoutAndRefresh]);
 
   // Handle Paystack redirect back after payment
   useEffect(() => {
@@ -164,16 +394,13 @@ const App: React.FC = () => {
 
     if (reference) {
       if (paymentType === "signup") {
-        const storedPendingUser = sessionStorage.getItem(
-          "pendingSignupUserData",
-        );
+        const storedPendingUser = sessionStorage.getItem("pendingSignupUserData");
         if (storedPendingUser) {
-          const userData = JSON.parse(storedPendingUser);
-          // Complete registration
+          const parsedPending = JSON.parse(storedPendingUser);
           fetch(`${API_BASE_URL}/api/auth/register-with-payment`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...userData, reference }),
+            body: JSON.stringify({ ...parsedPending, reference }),
           })
             .then((r) => r.json())
             .then((data) => {
@@ -194,7 +421,6 @@ const App: React.FC = () => {
             .catch(console.error);
         }
       } else if (localStorage.getItem("token")) {
-        // Upgrade existing user scenario
         fetch(`${API_BASE_URL}/api/payment/verify/${reference}`, {
           headers: { "x-auth-token": localStorage.getItem("token") || "" },
         })
@@ -219,7 +445,7 @@ const App: React.FC = () => {
       interval = setInterval(() => {
         setTimeLeft((prev) => prev - 1);
       }, 1000);
-    } else if (timeLeft === 0) {
+    } else if (timeLeft === 0 && isActive) {
       setIsActive(false);
       if (focusMode === "Work") {
         const logFocus = async () => {
@@ -230,8 +456,9 @@ const App: React.FC = () => {
                 "Content-Type": "application/json",
                 "x-auth-token": localStorage.getItem("token") || "",
               },
-              body: JSON.stringify({ duration: 25 }), // Default Pomodoro duration
+              body: JSON.stringify({ duration: 25 }),
             });
+            toast.success("Focus session complete! Bonus XP logged.");
             fetchUserData();
           } catch (err) {
             console.error("Error logging focus session:", err);
@@ -241,7 +468,7 @@ const App: React.FC = () => {
       }
     }
     return () => clearInterval(interval);
-  }, [isActive, timeLeft]);
+  }, [isActive, timeLeft, focusMode]);
 
   const toggleTimer = () => setIsActive(!isActive);
   const resetTimer = () => {
@@ -255,6 +482,13 @@ const App: React.FC = () => {
   };
   const adjustTimer = (seconds: number) => {
     setTimeLeft((prev) => Math.max(60, prev + seconds));
+  };
+  const startPowerHour = () => {
+    setFocusMode("Work");
+    setTimeLeft(60 * 60);
+    setIsActive(true);
+    setActiveTab("Focus");
+    toast.success("Power Hour started! 60 minutes of deep coding focus.");
   };
 
   const handleLogin = () => {
@@ -285,15 +519,14 @@ const App: React.FC = () => {
   };
 
   const handleLogout = () => {
+    clearPrivateDeviceStorage();
     setIsAuthenticated(false);
     setUserData(null);
-    localStorage.removeItem("token");
-    localStorage.removeItem("userData");
     setActiveTab("Hub");
+    window.history.replaceState(null, "", "/");
   };
 
   const handleAssignTrainer = async (trainerId: string, trainer: any) => {
-    // Instead of direct assignment, we now show the payment plan
     localStorage.setItem(
       "selectedInstructor",
       JSON.stringify({
@@ -304,7 +537,6 @@ const App: React.FC = () => {
     );
     setPaymentContext("trainer");
     setShowPayment(true);
-    // Note: No more direct API call here. Payment plan will handle it.
   };
 
   const scrollToTop = () => {
@@ -324,12 +556,11 @@ const App: React.FC = () => {
     const container = scrollContainerRef.current;
     if (container) {
       container.addEventListener("scroll", handleScroll);
-      // Auto-scroll to top on navigation/tab change
       container.scrollTo(0, 0);
       handleScroll();
     }
     return () => container?.removeEventListener("scroll", handleScroll);
-  }, [activeTab]); // Remove isAuthenticated if not strictly needed for scroll reset
+  }, [activeTab]);
 
   if (isLoadingAuth) {
     return (
@@ -358,25 +589,29 @@ const App: React.FC = () => {
           />
         );
       case "Assignments":
-        return <Assignments userData={userData} onUpdate={fetchUserData} />;
+        return (
+          <Assignments
+            userData={userData}
+            onUpdate={fetchUserData}
+            onStartPowerHour={startPowerHour}
+          />
+        );
       case "Analytics":
         return <Analytics />;
       case "Courses":
         return <SubjectsPage userData={userData} onUpdate={fetchUserData} />;
-      // case 'Focus':
-      //   return (
-      //     <Focus
-      //       timeLeft={timeLeft}
-      //       isActive={isActive}
-      //       mode={focusMode}
-      //       onToggle={toggleTimer}
-      //       onReset={resetTimer}
-      //       onChangeMode={changeMode}
-      //       onAdjust={adjustTimer}
-      //     />
-      //   );
-      // case 'AI Study Coach':
-      //   return <AiTips />;
+      case "Focus":
+        return (
+          <Focus
+            timeLeft={timeLeft}
+            isActive={isActive}
+            mode={focusMode}
+            onToggle={toggleTimer}
+            onReset={resetTimer}
+            onChangeMode={changeMode}
+            onAdjust={adjustTimer}
+          />
+        );
       case "Settings":
         return <Settings userData={userData} onUpdate={fetchUserData} />;
       case "Admin Users":
@@ -391,7 +626,6 @@ const App: React.FC = () => {
         return <CodeBattle />;
       case "Super Test":
         if (userData?.isAdmin || userData?.isSchoolAdmin) {
-          // Provide a schoolId for the admin dashboard
           return (
             <AdminSuperTestDashboard
               schoolId={userData.school || "000000000000000000000000"}
@@ -439,11 +673,7 @@ const App: React.FC = () => {
         return (
           <AllTrainers
             userData={userData}
-            onAssign={(id) => {
-              // Find the trainer object to pass the name and rate
-              // AllTrainers handles its own fetching, but we need the data here too
-              // Actually, AllTrainers can pass the full object
-            }}
+            onAssign={() => {}}
             onEngage={(trainer) => {
               handleAssignTrainer(trainer.id, trainer);
             }}
@@ -496,13 +726,23 @@ const App: React.FC = () => {
       <Toaster
         position="top-right"
         toastOptions={{
-          style: {
-            background: "#1e293b",
-            color: "#fff",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "1rem",
-            fontWeight: "bold",
-          },
+          style:
+            resolvedTheme === "light"
+              ? {
+                  background: "#ffffff",
+                  color: "#0f172a",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "1rem",
+                  fontWeight: "bold",
+                  boxShadow: "0 10px 25px rgba(15, 23, 42, 0.12)",
+                }
+              : {
+                  background: "#1e293b",
+                  color: "#fff",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: "1rem",
+                  fontWeight: "bold",
+                },
           success: {
             iconTheme: {
               primary: "#6366f1",
@@ -521,14 +761,16 @@ const App: React.FC = () => {
       )}
 
       {showAllTrainers && !isAuthenticated && (
-        <AllTrainers
-          onBack={() => setShowAllTrainers(false)}
-          onEngage={(trainer) => {
-            localStorage.setItem("selectedInstructor", JSON.stringify(trainer));
-            setShowAllTrainers(false);
-            setAuthMode("signup");
-          }}
-        />
+        <Suspense fallback={<PageLoader />}>
+          <AllTrainers
+            onBack={() => setShowAllTrainers(false)}
+            onEngage={(trainer) => {
+              localStorage.setItem("selectedInstructor", JSON.stringify(trainer));
+              setShowAllTrainers(false);
+              setAuthMode("signup");
+            }}
+          />
+        </Suspense>
       )}
 
       {authMode && (
@@ -549,26 +791,30 @@ const App: React.FC = () => {
             </div>
           }
         >
-          <PaymentPlan
-            userData={pendingUserData}
-            paymentContext={paymentContext}
-            onSuccess={handlePaymentSuccess}
-            onSkip={handlePaymentSkip}
-          />
+          <Suspense fallback={<PageLoader />}>
+            <PaymentPlan
+              userData={pendingUserData}
+              paymentContext={paymentContext}
+              onSuccess={handlePaymentSuccess}
+              onSkip={handlePaymentSkip}
+            />
+          </Suspense>
         </ErrorBoundary>
       )}
 
       {isAuthenticated && showPayment && (
         <div className="fixed inset-0 z-[100] bg-slate-900">
-          <PaymentPlan
-            userData={userData}
-            paymentContext={paymentContext}
-            onSuccess={() => {
-              setShowPayment(false);
-              fetchUserData();
-            }}
-            onSkip={() => setShowPayment(false)}
-          />
+          <Suspense fallback={<PageLoader />}>
+            <PaymentPlan
+              userData={userData}
+              paymentContext={paymentContext}
+              onSuccess={() => {
+                setShowPayment(false);
+                fetchUserData();
+              }}
+              onSkip={() => setShowPayment(false)}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -588,7 +834,7 @@ const App: React.FC = () => {
                 setTabResetKey((prev) => prev + 1);
               } else {
                 setActiveTab(tab);
-                setTabResetKey(0); // Optional: Reset on tab switch
+                setTabResetKey(0);
               }
               setSidebarOpen(false);
             }}
@@ -603,47 +849,62 @@ const App: React.FC = () => {
             ref={scrollContainerRef}
             className={`flex-1 ${activeTab === "Engine Blocks" || activeTab === "Coding Engine" || activeTab === "Junior Code" ? "overflow-hidden" : "overflow-y-auto"} h-full relative pt-16 md:pt-0`}
           >
-            <header className="fixed top-0 left-0 right-0 h-16 bg-slate-900/80 backdrop-blur-xl flex items-center px-6 z-30 border-b border-slate-800 md:hidden">
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="p-2 text-slate-300 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+            <header className="fixed top-0 left-0 right-0 h-16 bg-slate-900/80 backdrop-blur-xl flex items-center justify-between px-6 z-30 border-b border-slate-800 md:hidden">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Open navigation menu"
+                  className="p-2 text-slate-300 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16m-7 6h7"
-                  />
-                </svg>
-              </button>
-              <div className="flex flex-col items-end group">
-                <span className="font-black text-xl tracking-tight text-white flex items-center">
-                  <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center mr-2 shadow-lg shadow-indigo-600/30">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-5 h-5 text-white fill-current"
-                    >
-                      <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" />
-                    </svg>
-                  </div>
-                  FutureLab
-                </span>
-                <PoweredByNext className="-mt-1 mr-1 opacity-60 group-hover:opacity-100 transition-opacity" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16m-7 6h7"
+                    />
+                  </svg>
+                </button>
+                <div className="flex flex-col items-start group">
+                  <span className="font-black text-xl tracking-tight text-white flex items-center">
+                    <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center mr-2 shadow-lg shadow-indigo-600/30">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="w-5 h-5 text-white fill-current"
+                      >
+                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" />
+                      </svg>
+                    </div>
+                    FutureLab
+                  </span>
+                  <PoweredByNext className="-mt-1 ml-1 opacity-60 group-hover:opacity-100 transition-opacity" />
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition"
+              >
+                <span>{resolvedTheme === "dark" ? "☀️" : "🌙"}</span>
+                <span>{resolvedTheme === "dark" ? "Light" : "Dark"}</span>
+              </button>
             </header>
 
             <div
               className={`${activeTab === "Engine Blocks" || activeTab === "Coding Engine" || activeTab === "Junior Code" ? "h-full w-full" : "max-w-7xl mx-auto p-6 md:p-12"}`}
             >
               <ErrorBoundary key={`${activeTab}-${tabResetKey}`}>
-                {renderContent()}
+                <Suspense fallback={<PageLoader />}>
+                  {renderContent()}
+                </Suspense>
               </ErrorBoundary>
             </div>
 

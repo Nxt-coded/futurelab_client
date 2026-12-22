@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../App';
+import { useTheme, ThemePreference } from '../contexts/ThemeContext';
 
 import { User } from '../types';
 
@@ -11,6 +12,7 @@ interface SettingsProps {
 }
 
 const Settings: React.FC<SettingsProps> = ({ userData, onUpdate }) => {
+  const { preference, resolvedTheme, setPreference } = useTheme();
   const [fullName, setFullName] = useState(userData?.fullName || '');
   const [grade, setGrade] = useState(userData?.grade || '');
   const [schoolName, setSchoolName] = useState(userData?.schoolName || '');
@@ -158,6 +160,100 @@ const Settings: React.FC<SettingsProps> = ({ userData, onUpdate }) => {
       </div>
 
       <div className="space-y-8">
+        {/* Appearance / Theme Mode Card */}
+        <div className="bg-slate-800/50 border border-slate-700/50 rounded-3xl p-6 md:p-8">
+          <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
+            <div>
+              <h2 className="text-xl font-black text-white">Appearance</h2>
+              <p className="text-sm text-slate-400 mt-0.5">
+                Choose Light Mode, Dark Mode, or follow your device&apos;s system setting.
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold">
+              Active: {resolvedTheme === 'light' ? '☀️ Light Mode' : '🌙 Dark Mode'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {(
+              [
+                {
+                  id: 'light' as ThemePreference,
+                  icon: '☀️',
+                  title: 'Light Mode',
+                  desc: 'Bright, crisp daylight workspace for sunny classrooms.',
+                  previewBg: '#f8fafc',
+                  previewCard: '#ffffff',
+                  previewAccent: '#4f46e5',
+                },
+                {
+                  id: 'dark' as ThemePreference,
+                  icon: '🌙',
+                  title: 'Dark Mode',
+                  desc: 'Calm low-glare studio slate for focused coding.',
+                  previewBg: '#0f172a',
+                  previewCard: '#1e293b',
+                  previewAccent: '#818cf8',
+                },
+                {
+                  id: 'system' as ThemePreference,
+                  icon: '💻',
+                  title: 'System Auto',
+                  desc: 'Matches your computer or tablet appearance automatically.',
+                  previewBg: 'linear-gradient(135deg, #f8fafc 50%, #0f172a 50%)',
+                  previewCard: '#6366f1',
+                  previewAccent: '#38bdf8',
+                },
+              ]
+            ).map((opt) => {
+              const active = preference === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setPreference(opt.id);
+                    toast.success(`Theme switched to ${opt.title}`);
+                  }}
+                  className={`p-4 rounded-2xl border-2 text-left transition flex flex-col gap-3 ${
+                    active
+                      ? 'border-indigo-500 bg-indigo-500/10 shadow-md'
+                      : 'border-slate-700/60 bg-slate-900/50 hover:border-slate-600'
+                  }`}
+                >
+                  {/* Mini Theme Preview Swatch */}
+                  <div
+                    className="h-14 rounded-xl border border-slate-500/20 p-2 flex items-end justify-between overflow-hidden"
+                    style={{ background: opt.previewBg }}
+                  >
+                    <div
+                      className="w-2/3 h-6 rounded-md border border-slate-400/20"
+                      style={{ background: opt.previewCard }}
+                    />
+                    <div
+                      className="w-5 h-5 rounded-full"
+                      style={{ background: opt.previewAccent }}
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-black text-sm text-white flex items-center gap-1.5">
+                        <span>{opt.icon}</span>
+                        <span>{opt.title}</span>
+                      </span>
+                      {active && (
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">
+                          Selected
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">{opt.desc}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         {/* Avatar Upload - Now on top */}
         <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 p-10 rounded-[3rem] shadow-xl text-center max-w-2xl mx-auto w-full">
           <div className="flex flex-col items-center">

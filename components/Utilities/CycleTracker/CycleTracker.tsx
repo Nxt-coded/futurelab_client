@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { CycleData, calculateCycleStatus, CycleStatus } from './CycleEngine';
 import CycleSetup from './CycleSetup';
 import CycleDashboard from './CycleDashboard';
@@ -7,36 +7,55 @@ interface CycleTrackerProps {
   onBack: () => void;
 }
 
-const STORAGE_KEY = 'petx_period_data';
+const LEGACY_STORAGE_KEY = 'petx_period_data';
+
+function getScopedStorageKey(): string {
+  try {
+    const raw = localStorage.getItem('userData');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const uid = parsed?._id || parsed?.id;
+      if (uid) return `fl_private_cycle_${String(uid)}`;
+    }
+  } catch {
+    // fallback below
+  }
+  return 'fl_private_cycle_guest';
+}
 
 const CycleTracker: React.FC<CycleTrackerProps> = ({ onBack }) => {
+  const storageKey = useMemo(() => getScopedStorageKey(), []);
   const [data, setData] = useState<CycleData | null>(null);
   const [status, setStatus] = useState<CycleStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
+    // Purge legacy un-scoped shared-computer storage key to prevent cross-student leaks
+    try {
+      if (localStorage.getItem(LEGACY_STORAGE_KEY)) {
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      }
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
         const parsed = JSON.parse(saved);
         setData(parsed);
         setStatus(calculateCycleStatus(parsed));
-      } catch (e) {
-        console.error('Failed to parse cycle data', e);
       }
+    } catch (e) {
+      console.error('Failed to parse cycle data', e);
     }
     setIsLoading(false);
-  }, []);
+  }, [storageKey]);
 
   const handleSaveData = (newData: CycleData) => {
     setData(newData);
     setStatus(calculateCycleStatus(newData));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+    localStorage.setItem(storageKey, JSON.stringify(newData));
   };
 
   const handleReset = () => {
-    if (window.confirm('Are you sure you want to reset your data? This will clear all history.')) {
-      localStorage.removeItem(STORAGE_KEY);
+    if (window.confirm('Are you sure you want to clear your cycle history from this device?')) {
+      localStorage.removeItem(storageKey);
       setData(null);
       setStatus(null);
     }
@@ -53,8 +72,8 @@ const CycleTracker: React.FC<CycleTrackerProps> = ({ onBack }) => {
   return (
     <div className="min-h-[600px] animate-fade-in text-white">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <button 
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <button
           onClick={onBack}
           className="flex items-center text-slate-400 hover:text-white transition-colors group"
         >
@@ -63,14 +82,20 @@ const CycleTracker: React.FC<CycleTrackerProps> = ({ onBack }) => {
           </svg>
           Back to Utilities
         </button>
-        {data && (
-           <button 
-           onClick={handleReset}
-           className="text-xs text-slate-500 hover:text-rose-400 transition-colors uppercase tracking-widest font-bold"
-         >
-           Reset System
-         </button>
-        )}
+
+        <div className="flex items-center gap-3">
+          <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+            🔒 Private to your account • Auto-cleared on Sign Out
+          </span>
+          {data && (
+            <button
+              onClick={handleReset}
+              className="text-xs text-slate-400 hover:text-rose-400 transition-colors uppercase tracking-widest font-bold"
+            >
+              Clear Data
+            </button>
+          )}
+        </div>
       </div>
 
       {!data ? (

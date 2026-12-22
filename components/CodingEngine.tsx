@@ -327,15 +327,11 @@ const CodingEngine: React.FC = () => {
     }
 
     try {
+      // Pyodide `batched` emits one complete line per call (newline already stripped),
+      // so push each line as its own console entry so consecutive print() calls never glue together.
       pyodideRef.current.setStdout({
         batched: (text: string) => {
-          setOutput(prev => {
-            const last = prev[prev.length - 1];
-            if (last && last.type === 'out' && !last.text.endsWith('\n')) {
-              return [...prev.slice(0, -1), { text: last.text + text, type: 'out' }];
-            }
-            return [...prev, { text, type: 'out' }];
-          });
+          setOutput(prev => [...prev, { text, type: 'out' }]);
         }
       });
 
@@ -345,21 +341,26 @@ const CodingEngine: React.FC = () => {
         }
       });
 
-      // Async stdin using the inline terminal
-      pyodideRef.current.setStdin({
-        stdin: () => {
-          // Pyodide stdin must be synchronous — we use a synchronous alert-based workaround
-          // but display the prompt inline first by yielding to React
-          const val = window.prompt('Input:') ?? '';
-          setOutput(prev => [...prev, { text: val, type: 'in' }]);
-          return val;
+      // Override Python builtins.input() so the exact prompt text (e.g. "What is your name? ")
+      // is shown in both the dialog and the console instead of a generic "Input:" box.
+      pyodideRef.current.globals.set('__futurelab_prompt', (promptText: any) => {
+        const label = promptText !== undefined && promptText !== null ? String(promptText) : '';
+        if (label) {
+          setOutput(prev => [...prev, { text: label, type: 'prompt' }]);
         }
+        const val = window.prompt(label || 'Enter input:') ?? '';
+        setOutput(prev => [...prev, { text: val, type: 'in' }]);
+        return val;
       });
+
+      await pyodideRef.current.runPythonAsync(
+        `import builtins\ndef _fl_input(prompt=""):\n    return __futurelab_prompt(str(prompt) if prompt is not None else "")\nbuiltins.input = _fl_input`
+      );
 
       await pyodideRef.current.runPythonAsync(activeFile.content);
       toast.success('Python executed successfully!');
     } catch (err: any) {
-      setOutput(prev => [...prev, { text: `\n❌ ERROR: ${err.message}`, type: 'err' }]);
+      setOutput(prev => [...prev, { text: `❌ ERROR: ${err.message}`, type: 'err' }]);
       toast.error('Execution failed');
     } finally {
       setIsRunning(false);

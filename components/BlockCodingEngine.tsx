@@ -1303,12 +1303,9 @@ const BlockCodingEngine: React.FC<{
     })();
 
     const isAdminUser = Boolean(
-        currentUserData?.isAdmin ||
-        currentUserData?.isSchoolAdmin ||
-        currentUserData?.isInstructor ||
-        currentUserData?.role === 'admin' ||
-        currentUserData?.role === 'superadmin' ||
-        localStorage.getItem('isAdmin') === 'true'
+        userData?.isAdmin ||
+        userData?.isSchoolAdmin ||
+        userData?.isInstructor
     );
 
     const stages = [

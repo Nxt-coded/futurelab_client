@@ -2,11 +2,11 @@
 import React from 'react';
 
 const partners = [
-  { name: 'Caro Faroured College', color: 'text-emerald-400', icon: 'shield' },
+  { name: 'Caro Favoured College', color: 'text-emerald-400', icon: 'shield' },
   { name: 'Deldiv School', color: 'text-cyan-400', icon: 'book' },
   { name: 'Zion Anglican School', color: 'text-slate-200', icon: 'cap' },
   { name: 'Chuzza Eaglet College', color: 'text-yellow-500', icon: 'shield' },
-  { name: 'Cardoso Cathalic School', color: 'text-green-500', icon: 'book' },
+  { name: 'Cardoso Catholic School', color: 'text-green-500', icon: 'book' },
   { name: 'Tos Fadun College', color: 'text-orange-400', icon: 'cap' },
   { name: 'Dandic Leader School', color: 'text-blue-400', icon: 'shield' },
   { name: 'UCEE College', color: 'text-blue-400', icon: 'book' },

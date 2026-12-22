@@ -1,3 +1,22 @@
+import { RESCUE_CASES_WARD_2_3 } from './htmlRescueCasesWard2_3';
+import { RESCUE_CASES_WARD_4_5 } from './htmlRescueCasesWard4_5';
+
+export interface RescueWard {
+  id: number;
+  title: string;
+  shortTitle: string;
+  icon: string;
+  range: [number, number];
+}
+
+export const RESCUE_WARDS: RescueWard[] = [
+  { id: 1, title: 'Ward 1 · Tag Emergencies', shortTitle: 'Ward 1 (1–10)', icon: '🚑', range: [1, 10] },
+  { id: 2, title: 'Ward 2 · Text, Links & Media', shortTitle: 'Ward 2 (11–20)', icon: '📰', range: [11, 20] },
+  { id: 3, title: 'Ward 3 · Forms & Input Security', shortTitle: 'Ward 3 (21–30)', icon: '🔐', range: [21, 30] },
+  { id: 4, title: 'Ward 4 · Tables, Lists & Data', shortTitle: 'Ward 4 (31–40)', icon: '📊', range: [31, 40] },
+  { id: 5, title: 'Ward 5 · Semantic HTML5 & SVG Pro', shortTitle: 'Ward 5 (41–50)', icon: '🏛️', range: [41, 50] },
+];
+
 export interface RescueCheckRule {
   id: string;
   label: string;
@@ -18,6 +37,7 @@ export interface RescueCheckRule {
 
 export interface HtmlRescueLevel {
   id: number;
+  wardId?: number;
   title: string;
   siteName: string;
   urlSlug: string;
@@ -27,6 +47,7 @@ export interface HtmlRescueLevel {
   symptom: string;
   missionNote: string;
   maxEdits: number;
+  quickChips?: string[];
   buggyHtml: string;
   targetHtml: string;
   extraCss?: string;
@@ -54,9 +75,10 @@ export interface RescueEvalResult {
 const ROBOT_SVG_DATA_URI =
   "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%231e293b'/%3E%3Crect x='26' y='34' width='68' height='54' rx='14' fill='%236366f1'/%3E%3Ccircle cx='48' cy='58' r='8' fill='%2338bdf8'/%3E%3Ccircle cx='72' cy='58' r='8' fill='%2338bdf8'/%3E%3Crect x='44' y='74' width='32' height='6' rx='3' fill='%23e2e8f0'/%3E%3Cline x1='60' y1='16' x2='60' y2='34' stroke='%2394a3b8' stroke-width='4'/%3E%3Ccircle cx='60' cy='14' r='5' fill='%2322c55e'/%3E%3C/svg%3E";
 
-export const HTML_RESCUE_LEVELS: HtmlRescueLevel[] = [
+const RESCUE_CASES_WARD_1: HtmlRescueLevel[] = [
   {
     id: 1,
+    wardId: 1,
     title: 'The Giant Newspaper',
     siteName: 'Lagos Daily Tech',
     urlSlug: 'lagos-daily-tech',
@@ -505,6 +527,12 @@ export const HTML_RESCUE_LEVELS: HtmlRescueLevel[] = [
   },
 ];
 
+export const HTML_RESCUE_LEVELS: HtmlRescueLevel[] = [
+  ...RESCUE_CASES_WARD_1.map((c) => ({ ...c, wardId: 1 })),
+  ...RESCUE_CASES_WARD_2_3,
+  ...RESCUE_CASES_WARD_4_5,
+];
+
 function stripHtmlComments(src: string): string {
   return src.replace(/<!--[\s\S]*?-->/g, '');
 }
@@ -589,23 +617,24 @@ export function evaluateHtmlRescue(
   };
 }
 
-export const RESCUE_BASE_CSS = `
+export const RESCUE_DARK_CSS = `
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 18px;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0f172a;
+    padding: 20px;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at top left, #131c31 0%, #0b1120 100%);
     color: #e2e8f0;
     line-height: 1.55;
     font-size: 14px;
+    min-height: 100vh;
   }
-  h1 { font-size: 26px; font-weight: 900; margin: 0 0 10px; color: #f8fafc; line-height: 1.2; }
-  h2 { font-size: 18px; font-weight: 800; margin: 0 0 8px; color: #f8fafc; }
+  h1 { font-size: 25px; font-weight: 900; margin: 0 0 10px; color: #f8fafc; line-height: 1.2; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; font-weight: 800; margin: 0 0 8px; color: #f8fafc; letter-spacing: -0.01em; }
   h3 { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: #cbd5e1; }
-  p { margin: 0 0 10px; color: #cbd5e1; }
+  p { margin: 0 0 10px; color: #94a3b8; font-size: 14px; }
   strong { color: #fbbf24; font-weight: 800; }
-  a { color: #94a3b8; text-decoration: none; }
+  a { color: #64748b; text-decoration: none; }
   a[href] {
     display: inline-block;
     color: #38bdf8;
@@ -617,24 +646,27 @@ export const RESCUE_BASE_CSS = `
     background: #4f46e5;
     color: #ffffff;
     text-decoration: none;
-    padding: 8px 16px;
+    padding: 9px 18px;
     border-radius: 10px;
     font-size: 13px;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
   }
   .news-card, .alert-box, .portal-card, .flag-box {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding: 16px;
+    background: #162033;
+    border: 1px solid #26354d;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45);
   }
-  .alert-box { border-left: 4px solid #f59e0b; }
+  .news-card { border-top: 3px solid #6366f1; }
+  .alert-box { border-left: 4px solid #f59e0b; background: #1c1e2e; border-color: rgba(245, 158, 11, 0.3); }
   .hero-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 12px;
+    background: #162033;
+    border: 1px solid #26354d;
+    border-radius: 14px;
     padding: 12px 16px;
     margin-bottom: 12px;
   }
@@ -642,72 +674,77 @@ export const RESCUE_BASE_CSS = `
     display: flex;
     align-items: center;
     gap: 16px;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 14px;
+    background: #162033;
+    border: 1px solid #26354d;
+    border-radius: 16px;
     padding: 16px;
+    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.4);
   }
-  img { border-radius: 14px; background: #0f172a; border: 1px solid #334155; }
+  img { border-radius: 14px; background: #0f172a; border: 1.5px solid #334155; }
   ul.checklist {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-left: 4px solid #22c55e;
-    border-radius: 12px;
-    padding: 14px 16px 14px 34px;
+    background: #162033;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-left: 4px solid #10b981;
+    border-radius: 14px;
+    padding: 14px 18px 14px 36px;
     margin: 0;
   }
-  ul.checklist li { margin-bottom: 6px; color: #e2e8f0; }
+  ul.checklist li { margin-bottom: 6px; color: #e2e8f0; font-weight: 500; }
   div.checklist {
     background: rgba(244, 63, 94, 0.08);
-    border: 1px dashed #fb7185;
-    border-radius: 12px;
-    padding: 12px;
+    border: 1.5px dashed #fb7185;
+    border-radius: 14px;
+    padding: 14px;
+    color: #fda4af;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    background: #1e293b;
-    border-radius: 12px;
+    background: #162033;
+    border-radius: 14px;
     overflow: hidden;
+    border: 1px solid #26354d;
   }
   th {
-    background: #4f46e5;
+    background: #4338ca;
     color: #ffffff;
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.06em;
-    padding: 10px 12px;
+    padding: 11px 14px;
     text-align: left;
   }
   td {
-    padding: 10px 12px;
-    border-top: 1px solid #334155;
+    padding: 11px 14px;
+    border-top: 1px solid #26354d;
     color: #cbd5e1;
+    font-weight: 500;
   }
   .vault-form {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding: 16px;
+    background: #162033;
+    border: 1px solid #26354d;
+    border-radius: 16px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   label { font-size: 12px; font-weight: 700; color: #94a3b8; }
   input {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 8px 10px;
+    background: #0b1120;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 8px 12px;
     color: #f8fafc;
     font-size: 14px;
+    font-weight: 600;
   }
   button {
     background: #10b981;
     color: #022c22;
     border: none;
     border-radius: 10px;
-    padding: 9px 16px;
+    padding: 10px 18px;
     font-weight: 800;
     cursor: pointer;
     margin-top: 4px;
@@ -715,17 +752,19 @@ export const RESCUE_BASE_CSS = `
   }
   div.cta {
     display: inline-block;
-    color: #94a3b8;
-    border: 1px dashed #64748b;
-    padding: 6px 12px;
-    border-radius: 6px;
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.1);
+    border: 1.5px dashed #fb7185;
+    padding: 7px 14px;
+    border-radius: 8px;
     font-size: 13px;
+    font-weight: 600;
   }
   details {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 12px 16px;
+    background: #162033;
+    border: 1px solid #26354d;
+    border-radius: 14px;
+    padding: 14px 16px;
   }
   summary {
     font-weight: 800;
@@ -733,4 +772,78 @@ export const RESCUE_BASE_CSS = `
     cursor: pointer;
     margin-bottom: 6px;
   }
+  svg {
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  ol { padding-left: 26px; margin: 6px 0; color: #e2e8f0; }
+  ol li { margin-bottom: 6px; }
+  blockquote { margin: 10px 0; padding: 12px 16px; border-left: 4px solid #6366f1; background: #0f172a; border-radius: 0 10px 10px 0; font-style: italic; color: #e2e8f0; }
+  cite { display: block; font-size: 12px; color: #38bdf8; font-weight: 700; margin-top: 4px; }
+  mark { background: #facc15; color: #0f172a; padding: 2px 6px; border-radius: 5px; font-weight: 800; }
+  pre { background: #090e1a; border: 1px solid #26354d; border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 8px 0; }
+  code { font-family: ui-monospace, monospace; color: #34d399; font-size: 13px; }
+  figure { margin: 0; background: #162033; border: 1px solid #26354d; border-radius: 14px; padding: 14px; }
+  figcaption { font-size: 12px; color: #94a3b8; margin-top: 8px; font-weight: 600; }
+  textarea, select { background: #0b1120; border: 1.5px solid #334155; border-radius: 10px; padding: 8px 12px; color: #f8fafc; font-size: 13px; width: 100%; }
+  fieldset { border: 1.5px solid #334155; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  legend { padding: 0 8px; font-weight: 800; color: #38bdf8; font-size: 12px; }
+  caption { caption-side: top; text-align: left; font-weight: 800; color: #f8fafc; margin-bottom: 8px; font-size: 15px; }
+  tfoot th, tfoot td { background: #1e293b; border-top: 2px solid #4f46e5; color: #fde047; }
+  dl { margin: 6px 0; }
+  dt { font-weight: 800; color: #38bdf8; margin-top: 6px; }
+  dd { margin: 2px 0 6px 14px; color: #cbd5e1; }
+  progress, meter { width: 100%; height: 20px; margin-top: 6px; }
+  nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  header, main, footer { background: #162033; border: 1px solid #26354d; border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+  footer { font-size: 12px; color: #94a3b8; }
+  time { color: #38bdf8; font-weight: 700; }
 `;
+
+export const RESCUE_LIGHT_CSS = `
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #e2e8f0;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 25px; font-weight: 900; margin: 0 0 10px; color: #0f172a; line-height: 1.2; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; font-weight: 800; margin: 0 0 8px; color: #0f172a; letter-spacing: -0.01em; }
+  h3 { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: #334155; }
+  p { margin: 0 0 10px; color: #475569; font-size: 14px; }
+  strong { color: #b45309; font-weight: 800; }
+  a { color: #94a3b8; text-decoration: none; }
+  a[href] { display: inline-block; color: #4f46e5; text-decoration: underline; font-weight: 700; cursor: pointer; }
+  a[href].portal-link { background: #4f46e5; color: #ffffff; text-decoration: none; padding: 9px 18px; border-radius: 10px; font-size: 13px; }
+  .news-card, .alert-box, .portal-card, .flag-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 18px 20px; }
+  .news-card { border-top: 3px solid #4f46e5; }
+  .alert-box { border-left: 4px solid #f59e0b; background: #fef3c7; border-color: #fde68a; }
+  .hero-bar { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+  .profile-row { display: flex; align-items: center; gap: 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; }
+  img { border-radius: 14px; background: #e2e8f0; border: 1.5px solid #cbd5e1; }
+  ul.checklist { background: #f8fafc; border: 1px solid #bbf7d0; border-left: 4px solid #10b981; border-radius: 14px; padding: 14px 18px 14px 36px; margin: 0; }
+  ul.checklist li { margin-bottom: 6px; color: #1e293b; font-weight: 500; }
+  div.checklist { background: #ffe4e6; border: 1.5px dashed #fb7185; border-radius: 14px; padding: 14px; color: #9f1239; }
+  table { width: 100%; border-collapse: collapse; background: #f8fafc; border-radius: 14px; overflow: hidden; border: 1px solid #cbd5e1; }
+  th { background: #4f46e5; color: #ffffff; text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; padding: 11px 14px; text-align: left; }
+  td { padding: 11px 14px; border-top: 1px solid #cbd5e1; color: #334155; font-weight: 500; }
+  .vault-form { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  label { font-size: 12px; font-weight: 700; color: #475569; }
+  input { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; color: #0f172a; font-size: 14px; font-weight: 600; }
+  button { background: #10b981; color: #ffffff; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 800; cursor: pointer; margin-top: 4px; font-size: 13px; }
+  div.cta { display: inline-block; color: #9f1239; background: #ffe4e6; border: 1.5px dashed #fb7185; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  details { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px 16px; }
+  summary { font-weight: 800; color: #4f46e5; cursor: pointer; margin-bottom: 6px; }
+  svg { border-radius: 10px; border: 1px solid #cbd5e1; }
+`;
+
+export const RESCUE_BASE_CSS = RESCUE_DARK_CSS;
+
+export function getRescuePreviewCss(theme: 'dark' | 'light'): string {
+  return theme === 'light' ? RESCUE_LIGHT_CSS : RESCUE_DARK_CSS;
+}

@@ -81,7 +81,7 @@ export const COURSE_CATALOG: CatalogCourseCard[] = [
   // ── ROW 1: BEGINNER — BLOCKS & DIGITAL LITERACY ──────────────────────────
   {
     id: 'code-dungeon',
-    title: 'Dungeons of Eldergard',
+    title: 'Dungeon of Lagos',
     subtitle: 'RPG Python & JS Dungeon Quest',
     description: 'Command armored heroes with real Python & JS! Dodge wall spikes, battle goblins, unlock password gates, scrub replay timelines & hear medieval SFX!',
     category: 'Text Coding',
@@ -353,14 +353,14 @@ export const COURSE_CATALOG: CatalogCourseCard[] = [
   {
     id: 'html-site-rescue',
     title: 'HTML Site Rescue',
-    subtitle: 'Fix 10 Broken Live Websites',
-    description: 'Compare visibly broken websites against Target Blueprints and apply surgical HTML fixes (unclosed tags, dead links, exposed passwords & broken SVGs)!',
+    subtitle: 'Fix 50 Broken Live Websites',
+    description: 'Diagnose 50 broken websites across 5 Rescue Wards — unclosed tags, dead links, exposed passwords, tables, SVG graphics & semantic HTML5!',
     category: 'Web & UI',
     difficulty: 'Intermediate',
     gameId: 'htmlrescue',
     courseKey: 'htmlrescue',
-    levelRange: [1, 10],
-    totalLevels: 10,
+    levelRange: [1, 50],
+    totalLevels: 50,
     icon: '🔧',
     gradient: 'from-emerald-500 via-teal-600 to-cyan-600',
   },

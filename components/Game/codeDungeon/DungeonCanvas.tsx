@@ -286,7 +286,7 @@ const DungeonCanvas: React.FC<DungeonCanvasProps> = ({ level, frame, heroChoice 
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto max-h-full block"
         role="img"
-        aria-label="Dungeon of Eldergard Game Board"
+        aria-label="Dungeon of Lagos Game Board"
       >
         {/* 1. Dungeon Stone Walls & Mossy Cobblestone Corridor Floors */}
         {level.map.map((row, y) =>

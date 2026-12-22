@@ -74,7 +74,7 @@ const NEXT_TEACH_VIDEOS: YouTubeVideo[] = [
 ];
 
 const GRADES = ['JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3'];
-const SUBJECT_DOMAINS = ['Mathematics', 'Basic Science', 'AI & Tech', 'Computer Science', 'Physics', 'Chemistry', 'Biology', 'Accounting', 'History', 'Economics', "English Language", 'Commerce', ''];
+const SUBJECT_DOMAINS = ['All Subjects', 'Mathematics', 'Basic Science', 'AI & Tech', 'Computer Science', 'Physics', 'Chemistry', 'Biology', 'Accounting', 'History', 'Economics', 'English Language', 'Commerce'];
 
 const AddVideoModal: React.FC<{ onClose: () => void, onSuccess: () => void }> = ({ onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -267,10 +267,14 @@ const NextTeach: React.FC<{ userData: User | null }> = ({ userData }) => {
   const [videos, setVideos] = useState<YouTubeVideo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeVideo, setActiveVideo] = useState<YouTubeVideo | null>(null);
-  const [selectedGrade, setSelectedGrade] = useState<string>(userData?.grade || 'JSS 1');
-  const [selectedSubject, setSelectedSubject] = useState<string>('Mathematics');
+  const [selectedGrade, setSelectedGrade] = useState<string>(
+    userData?.grade && GRADES.includes(userData.grade) ? userData.grade : 'JSS 1'
+  );
+  const [selectedSubject, setSelectedSubject] = useState<string>('All Subjects');
   const [activeSideTab, setActiveSideTab] = useState<'SCHEME' | 'TEACH'>('TEACH');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  const getVideoKey = (v: any) => String(v?._id || v?.id || '');
 
   const fetchVideos = async () => {
     setIsLoading(true);
@@ -281,7 +285,13 @@ const NextTeach: React.FC<{ userData: User | null }> = ({ userData }) => {
       if (response.ok) {
         const data = await response.json();
         setVideos(data);
-        if (data.length > 0) setActiveVideo(data[0]);
+        // Auto-pick a grade that actually has videos if the default grade has none
+        if (Array.isArray(data) && data.length > 0) {
+          const matchesDefault = data.some((v: any) => v.grade === selectedGrade);
+          if (!matchesDefault && data[0].grade && GRADES.includes(data[0].grade)) {
+            setSelectedGrade(data[0].grade);
+          }
+        }
       }
     } catch (err) {
       console.error(err);
@@ -294,10 +304,20 @@ const NextTeach: React.FC<{ userData: User | null }> = ({ userData }) => {
     fetchVideos();
   }, []);
 
-  const filteredVideos = videos.filter(v => v.grade === selectedGrade && (selectedSubject ? v.subject === selectedSubject : true));
+  const filteredVideos = videos.filter(
+    v =>
+      v.grade === selectedGrade &&
+      (selectedSubject && selectedSubject !== 'All Subjects' ? v.subject === selectedSubject : true)
+  );
 
   useEffect(() => {
-    if (filteredVideos.length > 0 && (!activeVideo || !filteredVideos.find(v => v.id === activeVideo.id))) {
+    if (filteredVideos.length === 0) {
+      if (activeVideo !== null) setActiveVideo(null);
+      return;
+    }
+    const activeKey = activeVideo ? getVideoKey(activeVideo) : '';
+    const stillVisible = filteredVideos.some(v => getVideoKey(v) === activeKey);
+    if (!stillVisible) {
       setActiveVideo(filteredVideos[0]);
     }
   }, [filteredVideos, activeVideo]);
