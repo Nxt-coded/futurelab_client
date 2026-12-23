@@ -809,7 +809,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </h1>
 
           <div className="text-indigo-300 text-[11px] font-black uppercase tracking-[0.65em] -mt-4 mb-8">
-            Master AI, Robotic and Coding for Young Learners.
+            Master AI, Robotics and Coding for Young Learners.
           </div>
           {/* Sub */}
           <p
@@ -1477,6 +1477,71 @@ const LandingPage: React.FC<LandingPageProps> = ({
       )}
 
       {/* ══════════════════════════════════════════════════════════════════════
+          FREQUENTLY ASKED QUESTIONS
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section id="faq" className="py-24 px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <SectionLabel>FAQ</SectionLabel>
+            <SectionHeading>
+              Common Questions
+              <br />
+              <Accent gradient="linear-gradient(135deg,#818cf8,#34d399)">
+                Answered.
+              </Accent>
+            </SectionHeading>
+          </div>
+          <div className="space-y-4">
+            {[
+              {
+                q: "What is FutureLab?",
+                a: "FutureLab (a NEXT project) is a youth technology education and interactive coding platform in Nigeria teaching children and teenagers coding, artificial intelligence, robotics, web development, and software engineering.",
+              },
+              {
+                q: "What age can children start learning to code on FutureLab?",
+                a: "Children can start at age 5 in Level 1 (Little Coders, ages 5–7) and progress through Junior Builders (8–10), Code Warriors (11–13), and Master Architects (14+).",
+              },
+              {
+                q: "What technology subjects does FutureLab teach?",
+                a: "FutureLab teaches block coding, game design, robotics, Python programming, web development (HTML, CSS, React, Node.js), algorithms, data science, and artificial intelligence / machine learning.",
+              },
+              {
+                q: "Does FutureLab offer coding classes for secondary school students?",
+                a: "Yes. Levels 3 (Code Warriors, ages 11–13) and 4 (Master Architects, ages 14+) are tailored for pre-teens and secondary school students learning Python, HTML/CSS, algorithms, APIs, full-stack web development, and AI.",
+              },
+              {
+                q: "Does FutureLab work with schools?",
+                a: "Yes. FutureLab partners with primary and secondary schools in Nigeria for structured weekly in-school coding and technology classes throughout the school term.",
+              },
+              {
+                q: "How can parents enrol their children?",
+                a: "Parents can sign up directly on futurelab.ng, take a short placement quiz or start at Level 1, and choose a platform plan, boot camp, school program, or 1-on-1 private instructor.",
+              },
+              {
+                q: "Where does FutureLab operate?",
+                a: "FutureLab operates in Nigeria, delivering coding, robotics, and AI education both online through its interactive web platform and in person through partner schools and tutoring.",
+              },
+            ].map((item) => (
+              <details
+                key={item.q}
+                className="group rounded-2xl border border-slate-800 bg-slate-900/50 px-6 py-5 hover:border-slate-700 transition-colors"
+              >
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-black text-white text-base sm:text-lg">
+                  <span>{item.q}</span>
+                  <span className="text-indigo-400 text-xl font-bold group-open:rotate-45 transition-transform">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-slate-400 text-sm sm:text-base font-medium leading-relaxed">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
           CTA BANNER
       ══════════════════════════════════════════════════════════════════════ */}
       <section className="py-24 px-6">
@@ -1560,6 +1625,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 ["Curriculum", "#ladder"],
                 ["Trainers", "#trainers"],
                 ["Blog", "#blog"],
+                ["FAQ", "#faq"],
               ].map(([l, h]) => (
                 <a
                   key={l}

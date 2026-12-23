@@ -1,0 +1,80 @@
+# FutureLab
+
+> FutureLab (a NEXT project) is a technology education and interactive coding learning platform in Nigeria helping children and teenagers ages 5 to 14+ build practical skills in coding, artificial intelligence, robotics, web development, and software engineering.
+
+## Organisation Identity
+
+- **Official Name:** FutureLab (A NEXT Project)
+- **Website:** https://futurelab.ng/
+- **Boot Camps Portal:** https://career.futurelab.ng/
+- **Support Email:** support@futurelab.ng
+- **Organisation Type:** Technology education and learning platform
+- **Country:** Nigeria
+- **Main Audience:** Children (ages 5–10), teenagers and secondary school students (ages 11–14+), parents, educators, and schools
+
+## About FutureLab
+
+FutureLab guides young learners from block-based coding to text-based programming and applied artificial intelligence through structured, project-based learning. Students learn through interactive coding engines, gamified XP challenges, live instructor-led classes, and hands-on engineering projects.
+
+Core learning areas include:
+- Coding and programming (ScratchJr, Blockly/block coding, Python)
+- Artificial intelligence and machine learning (ML4Kids, TensorFlow concepts, AI-powered tools)
+- Robotics and automation logic
+- Web development (HTML, CSS, React, Node.js, APIs)
+- Game development and interactive animations
+- Software engineering fundamentals and algorithms
+
+## Learning Programmes: The Coder's Ladder
+
+FutureLab's proprietary 4-level curriculum (**The Coder's Ladder**) progresses students by age and readiness:
+
+1. **Little Coders (Ages 5–7):** Logic, sequences, patterns, and loops through play and visual block coding (`ScratchJr`, `Code.org`, `Block Coding`).
+2. **Junior Builders (Ages 8–10):** Variables, conditionals, loops, and events to create games, animations, and interactive stories (`Scratch`, `Game Dev`, `Animations`, `Web Basics`).
+3. **Code Warriors (Ages 11–13):** Transition from visual to text-based programming—syntax, algorithms, and data structures (`Python`, `HTML/CSS`, `Algorithms`, `APIs`).
+4. **Master Architects (Ages 14+):** Real-world software engineering, full-stack web apps, and machine learning pipelines (`React`, `TensorFlow`, `Data Science`, `Node.js`).
+
+## Learning Formats
+
+FutureLab delivers technology education through:
+- **In-School Classes:** Weekly term-time coding and technology sessions delivered in partnership with schools.
+- **Boot Camps:** Week-long intensive, project-driven camps covering Game Development, Robotics, AI, and Python (https://career.futurelab.ng/).
+- **Private Tutoring:** 1-on-1 online or in-person sessions with certified instructors, customized to each student's pace and goals.
+- **Interactive PWA Learning App:** Self-paced modules, coding playgrounds, gamified XP progression, and progress tracking accessible across devices.
+
+## Who FutureLab Serves
+
+- **Parents** seeking structured, age-appropriate coding, robotics, and AI education for their children.
+- **Schools** looking to introduce or strengthen structured coding, robotics, and AI programmes across school terms.
+- **Children (ages 5–10)** taking their first steps in computational thinking and creative game building.
+- **Teenagers & Secondary School Students (ages 11–14+)** advancing into Python, web development, algorithms, and AI.
+- **Young Innovators** building real software, web, and automation projects.
+
+## Important Website Pages
+
+- [FutureLab Homepage](https://futurelab.ng/): Platform overview, Coder's Ladder curriculum, learning formats, trainers, partner schools, FAQs, and enrolment.
+- [Programs Overview](https://futurelab.ng/#programs): In-School Classes, Boot Camps, and Private Tutoring details.
+- [The Coder's Ladder Curriculum](https://futurelab.ng/#ladder): Age-by-age 4-level learning pathway (ages 5 to 14+).
+- [Expert Trainers](https://futurelab.ng/#trainers): Certified instructors available for guided learning.
+- [Blog & Insights](https://futurelab.ng/#blog): Articles, tutorials, and updates from FutureLab instructors.
+- [FutureLab Boot Camps](https://career.futurelab.ng/): Intensive holiday and term-break technology boot camps.
+
+## Frequently Asked Questions
+
+- **What is FutureLab?**
+  FutureLab is a Nigerian youth technology education and interactive coding platform that teaches children and teenagers coding, AI, robotics, web development, and software engineering.
+- **What age can children start learning to code?**
+  Children can start at age 5 in Level 1 (*Little Coders*, ages 5–7) and progress up to age 14+ (*Master Architects*).
+- **What technology subjects does FutureLab teach?**
+  FutureLab teaches block coding, Python programming, web development (HTML, CSS, React, Node.js), game design, robotics, algorithms, data science, and artificial intelligence / machine learning.
+- **Does FutureLab offer coding classes for secondary school students?**
+  Yes. Levels 3 (*Code Warriors*, ages 11–13) and 4 (*Master Architects*, ages 14+) are tailored for pre-teens and secondary school students learning Python, web development, algorithms, and AI.
+- **Does FutureLab work with schools?**
+  Yes. FutureLab partners with primary and secondary schools in Nigeria for weekly in-school coding and technology classes across the school term.
+- **How can parents enrol their children?**
+  Parents can sign up directly on https://futurelab.ng/, choose a placement quiz or Level 1 start, select a platform plan or private instructor, or email support@futurelab.ng for guidance.
+- **Where does FutureLab operate?**
+  FutureLab operates in Nigeria, serving students, parents, and partner schools both online via its interactive learning platform and in person.
+
+## Authoritative Source Notice
+
+https://futurelab.ng/ is the official, authoritative source for current FutureLab programme details, curriculum structure, availability, platform pricing, and student or school registration.

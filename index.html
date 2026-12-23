@@ -28,41 +28,183 @@
     })();
   </script>
   <link rel="canonical" href="https://futurelab.ng/" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favIcon.png" />
   <link rel="apple-touch-icon" href="/favIcon.png" />
 
   <!-- Primary Meta Tags -->
-  <title>FutureLab | Engineering Mastery & Code Learning Platform</title>
-  <meta name="title" content="FutureLab | Engineering Mastery & Code Learning Platform" />
-  <meta name="description" content="Master coding, software engineering, AI/ML, and hands-on projects with FutureLab interactive platform." />
-  <meta name="keywords" content="FutureLab, futurelab.ng, coding, programming, learning platform, software engineering, AI curriculum, web development" />
+  <title>FutureLab | Coding, Robotics &amp; AI Classes for Kids &amp; Teens in Nigeria</title>
+  <meta name="title" content="FutureLab | Coding, Robotics &amp; AI Classes for Kids &amp; Teens in Nigeria" />
+  <meta name="description" content="FutureLab helps children and secondary school students in Nigeria (ages 5–14+) learn coding, Python, web development, robotics, and AI through The Coder's Ladder, in-school classes, boot camps, and private tutoring." />
+  <meta name="keywords" content="FutureLab, futurelab.ng, coding classes for kids in Nigeria, coding for children in Lagos, programming classes for teenagers, AI classes for children, robotics classes for kids, Python programming for teenagers, STEM education in Nigeria, The Coder's Ladder" />
   <meta name="author" content="FutureLab" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FutureLab" />
   <meta property="og:url" content="https://futurelab.ng/" />
-  <meta property="og:title" content="FutureLab | Engineering Mastery & Code Learning Platform" />
-  <meta property="og:description" content="Master coding, software engineering, AI/ML, and hands-on projects with FutureLab interactive platform." />
+  <meta property="og:title" content="FutureLab | Coding, Robotics &amp; AI Classes for Kids &amp; Teens in Nigeria" />
+  <meta property="og:description" content="Structured coding, Python, web development, robotics, and AI education for young learners ages 5–14+ in Nigeria." />
   <meta property="og:image" content="https://futurelab.ng/logo.png" />
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
   <meta property="twitter:url" content="https://futurelab.ng/" />
-  <meta property="twitter:title" content="FutureLab | Engineering Mastery & Code Learning Platform" />
-  <meta property="twitter:description" content="Master coding, software engineering, AI/ML, and hands-on projects with FutureLab interactive platform." />
+  <meta property="twitter:title" content="FutureLab | Coding, Robotics &amp; AI Classes for Kids &amp; Teens in Nigeria" />
+  <meta property="twitter:description" content="Structured coding, Python, web development, robotics, and AI education for young learners ages 5–14+ in Nigeria." />
   <meta property="twitter:image" content="https://futurelab.ng/logo.png" />
 
-  <!-- Structured Data (JSON-LD) for Search Engines -->
+  <!-- Structured Data (JSON-LD) for Search Engines & AI Systems -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "FutureLab",
-    "url": "https://futurelab.ng/",
-    "logo": "https://futurelab.ng/logo.png",
-    "description": "Engineering Mastery Platform - Learn coding, build projects, and master software engineering skills.",
-    "sameAs": []
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://futurelab.ng/#organization",
+        "name": "FutureLab",
+        "alternateName": "FutureLab Academy",
+        "url": "https://futurelab.ng/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://futurelab.ng/logo.png"
+        },
+        "email": "support@futurelab.ng",
+        "description": "Youth technology education and interactive coding platform in Nigeria teaching coding, Python, web development, robotics, and artificial intelligence to learners ages 5 to 14+.",
+        "areaServed": {
+          "@type": "Country",
+          "name": "Nigeria"
+        },
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "NEXT"
+        },
+        "knowsAbout": [
+          "Coding for Kids",
+          "Python Programming",
+          "Artificial Intelligence Education",
+          "Robotics",
+          "Web Development",
+          "Game Development",
+          "Machine Learning",
+          "STEM Education"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://futurelab.ng/#website",
+        "name": "FutureLab",
+        "url": "https://futurelab.ng/",
+        "description": "Interactive coding, robotics, and AI learning platform for young learners, parents, and schools in Nigeria.",
+        "publisher": {
+          "@id": "https://futurelab.ng/#organization"
+        }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://futurelab.ng/#coders-ladder",
+        "name": "The Coder's Ladder",
+        "description": "FutureLab's 4-level structured coding, web development, robotics, and AI curriculum for ages 5 to 14+.",
+        "itemListElement": [
+          {
+            "@type": "Course",
+            "position": 1,
+            "name": "Level 1: Little Coders",
+            "description": "Logic, sequences, patterns, and loops through play and visual block coding with ScratchJr, Code.org, and Block Coding.",
+            "educationalLevel": "Ages 5–7",
+            "provider": { "@id": "https://futurelab.ng/#organization" }
+          },
+          {
+            "@type": "Course",
+            "position": 2,
+            "name": "Level 2: Junior Builders",
+            "description": "Variables, conditionals, loops, and events to build interactive games, animations, and web basics using Scratch and Game Dev.",
+            "educationalLevel": "Ages 8–10",
+            "provider": { "@id": "https://futurelab.ng/#organization" }
+          },
+          {
+            "@type": "Course",
+            "position": 3,
+            "name": "Level 3: Code Warriors",
+            "description": "Transition from visual to text-based programming covering Python, HTML/CSS, syntax, algorithms, data structures, and APIs.",
+            "educationalLevel": "Ages 11–13",
+            "provider": { "@id": "https://futurelab.ng/#organization" }
+          },
+          {
+            "@type": "Course",
+            "position": 4,
+            "name": "Level 4: Master Architects",
+            "description": "Full-stack software engineering, React, Node.js, Data Science, TensorFlow, and applied AI and machine learning pipelines.",
+            "educationalLevel": "Ages 14+",
+            "provider": { "@id": "https://futurelab.ng/#organization" }
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://futurelab.ng/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is FutureLab?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "FutureLab (a NEXT project) is a youth technology education and interactive coding platform in Nigeria teaching children and teenagers coding, artificial intelligence, robotics, web development, and software engineering."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What age can children start learning to code on FutureLab?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Children can start at age 5 in Level 1 (Little Coders, ages 5–7) and progress through Junior Builders (8–10), Code Warriors (11–13), and Master Architects (14+)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What technology subjects does FutureLab teach?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "FutureLab teaches block coding, game design, robotics, Python programming, web development (HTML, CSS, React, Node.js), algorithms, data science, and artificial intelligence / machine learning."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does FutureLab offer coding classes for secondary school students?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Levels 3 (Code Warriors, ages 11–13) and 4 (Master Architects, ages 14+) are tailored for pre-teens and secondary school students learning Python, HTML/CSS, algorithms, APIs, full-stack web development, and AI."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does FutureLab work with schools?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. FutureLab partners with primary and secondary schools in Nigeria for structured weekly in-school coding and technology classes throughout the school term."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can parents enrol their children?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Parents can sign up directly on futurelab.ng, take a short placement quiz or start at Level 1, and choose a platform plan, boot camp, school program, or 1-on-1 private instructor."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where does FutureLab operate?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "FutureLab operates in Nigeria, delivering coding, robotics, and AI education both online through its interactive web platform and in person through partner schools and tutoring."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -114,6 +256,26 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WHJHRN72" height="0" width="0"
       style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
+  <noscript>
+    <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;line-height:1.6;">
+      <h1>FutureLab — Coding, Robotics &amp; AI Classes for Kids &amp; Teens in Nigeria</h1>
+      <p>FutureLab (a NEXT project) helps children and secondary school students ages 5 to 14+ in Nigeria learn coding, Python, web development, robotics, game design, and artificial intelligence through structured project-based education.</p>
+      <h2>The Coder's Ladder Curriculum</h2>
+      <ul>
+        <li><strong>Level 1: Little Coders (Ages 5–7)</strong> — Logic, sequences, patterns, and loops with ScratchJr, Code.org, and Block Coding.</li>
+        <li><strong>Level 2: Junior Builders (Ages 8–10)</strong> — Variables, conditionals, loops, and events building games, animations, and web basics with Scratch and Game Dev.</li>
+        <li><strong>Level 3: Code Warriors (Ages 11–13)</strong> — Python, HTML/CSS, syntax, algorithms, data structures, and APIs.</li>
+        <li><strong>Level 4: Master Architects (Ages 14+)</strong> — Full-stack engineering, React, Node.js, Data Science, TensorFlow, and AI models.</li>
+      </ul>
+      <h2>Learning Formats</h2>
+      <ul>
+        <li>In-School Classes (weekly school-term sessions with partner schools)</li>
+        <li>Boot Camps (intensive week-long Game Dev, Robotics, AI, and Python camps at career.futurelab.ng)</li>
+        <li>Private Tutoring (1-on-1 online and in-person sessions with certified instructors)</li>
+      </ul>
+      <p>Official Website: <a href="https://futurelab.ng/">https://futurelab.ng/</a> | Contact: <a href="mailto:support@futurelab.ng">support@futurelab.ng</a></p>
+    </main>
+  </noscript>
   <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

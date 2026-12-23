@@ -17,8 +17,14 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: "autoUpdate",
-        includeAssets: ["favIcon.png", "logo.svg", "robots.txt", "sitemap.xml", "tailwindcss.js"],
+        includeAssets: ["favIcon.png", "logo.svg", "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "tailwindcss.js"],
         workbox: {
+          navigateFallbackDenylist: [
+            /^\/llms\.txt$/,
+            /^\/llms-full\.txt$/,
+            /^\/robots\.txt$/,
+            /^\/sitemap\.xml$/,
+          ],
           globPatterns: [
             "**/*.{js,css,html,ico,png,svg,webp,woff,woff2,ttf,eot,xml,txt}",
           ],

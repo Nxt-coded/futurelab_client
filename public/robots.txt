@@ -1,5 +1,29 @@
+# FutureLab Robots & Crawler Policy
+# Official search engines & AI search crawlers are permitted to index public pages.
+# Private authenticated app routes and APIs are excluded.
+
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin
 
-# Sitemaps
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# Optional AI model-training preference (separate from search indexing)
+User-agent: GPTBot
+Disallow: /
+
 Sitemap: https://futurelab.ng/sitemap.xml

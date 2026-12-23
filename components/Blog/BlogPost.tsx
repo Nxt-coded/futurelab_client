@@ -38,6 +38,50 @@ const BlogPost: React.FC<BlogPostProps> = ({ slug, userData, onBack }) => {
       });
   }, [slug]);
 
+  // Dynamic page-level SEO & BlogPosting JSON-LD while reading an article
+  useEffect(() => {
+    if (!post?.title) return;
+    const prevTitle = document.title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const prevDesc = metaDesc?.getAttribute('content') || '';
+    const plainText = (post.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const excerpt = plainText.slice(0, 155) + (plainText.length > 155 ? '...' : '');
+
+    document.title = `${post.title} | FutureLab Blog`;
+    if (metaDesc && excerpt) metaDesc.setAttribute('content', excerpt);
+
+    const ldScript = document.createElement('script');
+    ldScript.type = 'application/ld+json';
+    ldScript.id = 'fl-blogpost-jsonld';
+    ldScript.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: excerpt || post.title,
+      datePublished: post.createdAt,
+      dateModified: post.updatedAt || post.createdAt,
+      image: post.coverImage || 'https://futurelab.ng/logo.png',
+      author: {
+        '@type': 'Person',
+        name: post.author?.fullName || 'FutureLab Team',
+      },
+      publisher: {
+        '@type': 'EducationalOrganization',
+        name: 'FutureLab',
+        url: 'https://futurelab.ng/',
+        logo: { '@type': 'ImageObject', url: 'https://futurelab.ng/logo.png' },
+      },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://futurelab.ng/#blog' },
+    });
+    document.head.appendChild(ldScript);
+
+    return () => {
+      document.title = prevTitle;
+      if (metaDesc) metaDesc.setAttribute('content', prevDesc);
+      document.getElementById('fl-blogpost-jsonld')?.remove();
+    };
+  }, [post]);
+
   const handleDisplayContent = (html: string) => {
     if (!html) return { __html: '' };
     

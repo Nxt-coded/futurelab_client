@@ -1,0 +1,121 @@
+# FutureLab — Comprehensive Machine-Readable Guide (`llms-full.txt`)
+
+> Official Website: https://futurelab.ng/  
+> Boot Camps Portal: https://career.futurelab.ng/  
+> Support Contact: support@futurelab.ng  
+> Country: Nigeria  
+> Brand Affiliation: FutureLab (A NEXT Project)
+
+---
+
+## 1. Organisation Overview
+
+FutureLab is a youth technology education and engineering mastery platform based in Nigeria. It equips children, pre-teens, and secondary school students with practical software engineering, coding, robotics, and artificial intelligence skills through an interactive web platform (Progressive Web App) alongside instructor-led and school-based learning.
+
+Rather than treating technology as passive screen consumption, FutureLab focuses on structured, hands-on creation—helping young learners move step by step from visual block logic to real-world programming languages, web applications, and machine learning concepts.
+
+---
+
+## 2. Mission & Educational Approach
+
+FutureLab's educational approach combines:
+- **Structured Progression (The Coder's Ladder):** A clear 4-level pathway modeled after martial arts belt progression so learners start at an age- and skill-appropriate stage and advance deliberately.
+- **Project-Based Learning:** Students build games, animations, websites, automated logic systems, and AI experiments rather than only reading theory.
+- **Interactive Coding Engines & Gamification:** Built-in browser coding tools (Blockly/visual blocks, Python, HTML/CSS/web challenges, game-based logic mazes, and XP/level progression) make practice engaging and measurable.
+- **Human Mentorship:** Certified instructors and practitioners guide students through weekly classes, boot camps, or 1-on-1 tutoring.
+
+---
+
+## 3. Detailed Curriculum: The Coder's Ladder
+
+| Level | Track Name | Age Group | Core Concepts & Skills | Tools & Technologies |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Little Coders** | Ages 5–7 | Logic, sequences, patterns, and loops introduced through play and imagination | ScratchJr, Code.org, Block Coding |
+| **2** | **Junior Builders** | Ages 8–10 | Variables, conditionals, loops, and events; building real games, animations, and interactive stories | Scratch, Game Dev, Animations, Web Basics |
+| **3** | **Code Warriors** | Ages 11–13 | Transition from visual blocks to text-based syntax, algorithms, and data structures | Python, HTML/CSS, Algorithms, APIs |
+| **4** | **Master Architects** | Ages 14+ | Full-stack software development, machine learning pipelines, and applied AI models | React, TensorFlow, Data Science, Node.js |
+
+### Core Subject Pillars
+1. **Game Design:** Building interactive worlds, logic puzzles, and playable games.
+2. **Robotics:** Connecting hardware concepts with algorithmic control and sensor logic.
+3. **Web Mastery:** Creating web pages and modern web applications with HTML, CSS, and React.
+4. **AI & Data:** Exploring artificial intelligence, Python programming, and machine learning workflows.
+
+---
+
+## 4. Learning Formats & Delivery Models
+
+### A. In-School Classes
+- Weekly coding and technology sessions integrated across the school term.
+- Students build long-term projects and advance steadily up The Coder's Ladder.
+- Partner schools listed on the FutureLab website include: Caro Favoured College, Deldiv School, Zion Anglican School, Chuzza Eaglet College, Cardoso Catholic School, Tos Fadun College, Dandic Leader School, UCEE College, Righteous View School, Sucvic College, and Bequest College.
+
+### B. Boot Camps
+- Week-long intensive, project-driven learning camps focused on Game Development, Robotics, Artificial Intelligence, and Python.
+- Designed to help students build momentum quickly during school breaks (`https://career.futurelab.ng/`).
+
+### C. Private Tutoring
+- 1-on-1 sessions with a certified FutureLab instructor, tailored to an individual student's pace, interests, and learning goals.
+- Available online and in person.
+
+### D. Self-Paced Platform & Gamified Practice
+- Accessible via browser and installable Progressive Web App (PWA) at `https://futurelab.ng/`.
+- Includes interactive coding engines, challenges, assignments, progress analytics, and gamified XP milestones.
+
+---
+
+## 5. Enrolment & Verified Platform Plans
+
+Prospective students and parents can get started on `https://futurelab.ng/`:
+1. **Sign Up:** Create an account online and optionally select an instructor or connect with a partner school.
+2. **Placement:** Take a short placement quiz or begin at Level 1 (*Little Coders*).
+3. **Learn & Build:** Attend live classes, complete interactive modules, and earn XP as projects are completed.
+
+**Verified Platform Access Plans (as published in the FutureLab checkout):**
+- **3 Months:** ₦20,000 (full platform access, all coding engines, game center, progress tracking)
+- **6 Months:** ₦35,000 (includes priority support)
+- **1 Year:** ₦60,000 (best value, includes priority support)
+- **Private Instructor Add-On:** Optional 1-on-1 instructor engagement (monthly trainer rates are displayed per instructor profile on the platform).
+
+*(Pricing and availability are subject to updates on https://futurelab.ng/.)*
+
+---
+
+## 6. Frequently Asked Questions (Verified)
+
+**What is FutureLab?**  
+FutureLab is a Nigerian youth technology education platform (a NEXT project) that teaches children and teenagers coding, artificial intelligence, robotics, web development, and software engineering.
+
+**What age can children start learning to code on FutureLab?**  
+Students can begin as early as age 5 in *Little Coders* (ages 5–7) and continue through *Junior Builders* (8–10), *Code Warriors* (11–13), and *Master Architects* (14+).
+
+**Does FutureLab offer coding classes for secondary school students?**  
+Yes. FutureLab serves secondary school students with text-based programming in Python, HTML/CSS, algorithms, APIs, full-stack web development, and AI/machine learning.
+
+**Does FutureLab work with schools?**  
+Yes. FutureLab partners with schools in Nigeria to run structured weekly in-school coding and technology classes during the academic term.
+
+**Are classes online or in person?**  
+FutureLab supports both online learning (via its interactive PWA platform and live online instruction) and in-person school/tutoring sessions in Nigeria.
+
+**How can parents or schools contact FutureLab?**  
+Email `support@futurelab.ng` or visit `https://futurelab.ng/`.
+
+---
+
+## 7. Public Website URLs
+
+- **Main Platform & Landing Page:** https://futurelab.ng/
+- **Learning Formats Section:** https://futurelab.ng/#programs
+- **The Coder's Ladder Curriculum:** https://futurelab.ng/#ladder
+- **Expert Trainers Section:** https://futurelab.ng/#trainers
+- **Blog & Updates Section:** https://futurelab.ng/#blog
+- **Boot Camps Portal:** https://career.futurelab.ng/
+- **XML Sitemap:** https://futurelab.ng/sitemap.xml
+- **AI Guide (Concise):** https://futurelab.ng/llms.txt
+
+---
+
+## 8. Authoritative Source Notice
+
+All programme details, curriculum tiers, pricing, and registration flows are governed by the live platform at **https://futurelab.ng/**. Private student dashboards, classroom gradebooks, and administrative routes require authentication and are intentionally excluded from public indexing.
