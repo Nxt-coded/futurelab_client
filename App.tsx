@@ -39,9 +39,13 @@ const GameCenter = lazy(() => import("./components/Game/GameCenter"));
 const PaymentPlan = lazy(() => import("./components/PaymentPlan"));
 const AllTrainers = lazy(() => import("./components/AllTrainers"));
 
-export const API_BASE_URL =
+export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
-  "https://futurelab-main-be-y6hd.onrender.com";
+  "https://futurelab-server.onrender.com"
+)
+  .trim()
+  .replace(/^VITE_API_BASE_URL=/i, "")
+  .replace(/\/+$/, "");
 
 // Bidirectional slug mapping so browser Back/Forward and deep links work cleanly
 const TAB_TO_HASH: Record<NavigationItem, string> = {
