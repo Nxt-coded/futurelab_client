@@ -169,7 +169,7 @@ const AiPromptLab: React.FC<AiPromptLabProps> = ({ onBack }) => {
             <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
               AI Prompt Engineering &amp; API Integration Lab
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               System prompts, temperature tuning, structured JSON outputs &amp; JS integration
             </p>
           </div>
@@ -208,9 +208,9 @@ const AiPromptLab: React.FC<AiPromptLabProps> = ({ onBack }) => {
           </div>
 
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-indigo-300">{stage.level}</div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-indigo-300">{stage.level}</div>
             <h2 className="text-xl font-bold text-white mt-1">{stage.title}</h2>
-            <p className="text-xs text-slate-300 mt-2 leading-relaxed">{stage.explanation}</p>
+            <p className="text-sm text-slate-200 mt-2 leading-relaxed">{stage.explanation}</p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#070A11] p-4 space-y-3">
@@ -255,7 +255,7 @@ const AiPromptLab: React.FC<AiPromptLabProps> = ({ onBack }) => {
               </button>
             </div>
             {simResponse && (
-              <pre className="p-3 rounded-lg bg-[#05070C] border border-indigo-500/30 text-[11px] font-mono text-emerald-300 whitespace-pre-wrap">
+              <pre className="p-3 rounded-lg bg-[#05070C] border border-indigo-500/30 text-xs sm:text-sm font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed">
                 {simResponse}
               </pre>
             )}
@@ -286,7 +286,7 @@ const AiPromptLab: React.FC<AiPromptLabProps> = ({ onBack }) => {
                 </button>
               </div>
             </div>
-            <p className="text-xs text-slate-200 leading-relaxed">{stage.promptTask}</p>
+            <p className="text-sm text-slate-200 leading-relaxed">{stage.promptTask}</p>
           </div>
 
           <div className="flex-1 min-h-[200px]">
@@ -305,11 +305,11 @@ const AiPromptLab: React.FC<AiPromptLabProps> = ({ onBack }) => {
               Integration Test Output
             </div>
             {!codeResult ? (
-              <div className="text-xs font-mono text-slate-600">Click "Run &amp; Verify" to test your JS integration.</div>
+              <div className="text-xs sm:text-sm font-mono text-slate-500">Click "Run &amp; Verify" to test your JS integration.</div>
             ) : (
               <>
                 <div
-                  className={`p-2.5 rounded-lg border text-xs font-mono ${
+                  className={`p-3 rounded-lg border text-xs sm:text-sm font-mono ${
                     codeResult.pass
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-300'

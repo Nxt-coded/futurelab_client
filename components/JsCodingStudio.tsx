@@ -181,7 +181,7 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
             <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
               JavaScript Coding Studio
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               {JS_STAGE_GROUPS.length} Stages · {totalChallenges} Exercises (Variables, String, Array, Math, Object/Set/Map, Functions, OOP &amp; Async)
             </p>
           </div>
@@ -227,12 +227,12 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
               <h2 className="text-xl font-bold text-white leading-tight">{stageGroup.title}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="border-l-2 border-indigo-400/80 pl-3">
-                  <div className="text-[10px] font-mono uppercase text-indigo-300">Objective</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{stageGroup.objective}</p>
+                  <div className="text-[11px] font-mono uppercase text-indigo-300">Objective</div>
+                  <p className="text-sm text-slate-200 leading-relaxed">{stageGroup.objective}</p>
                 </div>
                 <div className="border-l-2 border-emerald-400/80 pl-3">
-                  <div className="text-[10px] font-mono uppercase text-emerald-300">Outcome</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{stageGroup.outcome}</p>
+                  <div className="text-[11px] font-mono uppercase text-emerald-300">Outcome</div>
+                  <p className="text-sm text-slate-200 leading-relaxed">{stageGroup.outcome}</p>
                 </div>
               </div>
             </header>
@@ -240,7 +240,7 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
             <section className="rounded-xl border border-white/10 bg-[#070A11] p-3.5 space-y-2">
               <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">Concept Flow</div>
               <JsMotionVisual stageIdx={stageIdx} />
-              <p className="text-[11px] text-slate-400">{stageGroup.visualCaption}</p>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{stageGroup.visualCaption}</p>
             </section>
 
             <section className="space-y-3">
@@ -249,21 +249,21 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
               </div>
               {stageGroup.concepts.map((c, i) => (
                 <div key={i} className="rounded-xl border border-white/10 bg-[#080C15] p-3.5 space-y-2">
-                  <code className="inline-block px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-xs font-mono text-amber-300 font-semibold">
+                  <code className="inline-block px-2.5 py-1 rounded bg-white/[0.06] border border-white/10 text-sm font-mono text-amber-300 font-semibold">
                     {c.term}
                   </code>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                    <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-2.5 py-1.5 text-slate-300">
-                      <span className="font-mono text-[10px] uppercase text-sky-400 block">Stands For</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                    <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-3 py-2 text-slate-200 leading-relaxed">
+                      <span className="font-mono text-[11px] uppercase text-sky-400 block mb-0.5">Stands For</span>
                       {c.standsFor}
                     </div>
-                    <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-2.5 py-1.5 text-slate-300">
-                      <span className="font-mono text-[10px] uppercase text-indigo-400 block">Represents</span>
+                    <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-3 py-2 text-slate-200 leading-relaxed">
+                      <span className="font-mono text-[11px] uppercase text-indigo-400 block mb-0.5">Represents</span>
                       {c.represents}
                     </div>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{c.explanation}</p>
-                  <pre className="p-2.5 rounded-lg bg-[#05070C] border border-white/10 text-[11px] font-mono text-emerald-300 overflow-x-auto">
+                  <p className="text-sm text-slate-200 leading-relaxed">{c.explanation}</p>
+                  <pre className="p-3 rounded-lg bg-[#05070C] border border-white/10 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto leading-relaxed">
                     {c.example}
                   </pre>
                 </div>
@@ -271,9 +271,9 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
             </section>
 
             <section className="rounded-xl border border-white/10 bg-[#080C15] p-4 space-y-2.5">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-purple-300">Stage Knowledge Test</div>
-              <p className="text-xs font-semibold text-white">{stageGroup.quiz.question}</p>
-              <div className="space-y-1.5">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-purple-300">Stage Knowledge Test</div>
+              <p className="text-sm font-semibold text-white leading-relaxed">{stageGroup.quiz.question}</p>
+              <div className="space-y-2">
                 {stageGroup.quiz.options.map((opt, oIdx) => {
                   const picked = quizAnswers[stageGroup.id];
                   const isCorrect = oIdx === stageGroup.quiz.correctIndex;
@@ -282,7 +282,7 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
                       key={oIdx}
                       type="button"
                       onClick={() => setQuizAnswers((prev) => ({ ...prev, [stageGroup.id]: oIdx }))}
-                      className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition ${
+                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition ${
                         picked === undefined || picked === null
                           ? 'bg-white/[0.02] border-white/10 text-slate-200 hover:border-amber-400/50'
                           : isCorrect
@@ -298,7 +298,7 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
                 })}
               </div>
               {quizAnswers[stageGroup.id] !== undefined && quizAnswers[stageGroup.id] !== null && (
-                <p className="text-xs text-emerald-300">{stageGroup.quiz.explanation}</p>
+                <p className="text-sm text-emerald-300 leading-relaxed">{stageGroup.quiz.explanation}</p>
               )}
             </section>
           </div>
@@ -360,8 +360,8 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-amber-300">{ch.title} · {ch.difficulty}</div>
-              <p className="text-xs text-slate-200 leading-relaxed mt-0.5">{ch.prompt}</p>
+              <div className="text-[11px] font-mono uppercase text-amber-300">{ch.title} · {ch.difficulty}</div>
+              <p className="text-sm text-slate-200 leading-relaxed mt-1">{ch.prompt}</p>
             </div>
             {showSolution && (
               <div className="space-y-1.5">
@@ -455,12 +455,12 @@ const JsCodingStudio: React.FC<JsCodingStudioProps> = ({ onBack }) => {
             <div className="space-y-1">
               <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Console Output</div>
               {consoleLogs.length === 0 ? (
-                <div className="text-[11px] font-mono text-slate-600">
+                <div className="text-xs font-mono text-slate-500">
                   Click "Run &amp; Test" to execute your JavaScript and run automated tests.
                 </div>
               ) : (
                 consoleLogs.map((line, idx) => (
-                  <div key={idx} className="text-xs font-mono text-sky-300">&gt; {line}</div>
+                  <div key={idx} className="text-xs sm:text-sm font-mono text-sky-300">&gt; {line}</div>
                 ))
               )}
             </div>

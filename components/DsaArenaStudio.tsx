@@ -194,7 +194,7 @@ const DsaArenaStudio: React.FC<DsaArenaStudioProps> = ({ onBack }) => {
             <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
               DSA &amp; Coding Interview Arena
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               Algorithmic challenges with Big-O Time/Space complexity &amp; multi-case test suites
             </p>
           </div>
@@ -240,7 +240,7 @@ const DsaArenaStudio: React.FC<DsaArenaStudioProps> = ({ onBack }) => {
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white">{prob.title}</h2>
-              <p className="text-xs text-slate-300 leading-relaxed">{prob.description}</p>
+              <p className="text-sm text-slate-200 leading-relaxed">{prob.description}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -265,7 +265,7 @@ const DsaArenaStudio: React.FC<DsaArenaStudioProps> = ({ onBack }) => {
                   {showHint ? 'Hide' : 'Reveal'}
                 </button>
               </div>
-              {showHint && <p className="text-xs text-slate-300 leading-relaxed">{prob.hint}</p>}
+              {showHint && <p className="text-sm text-slate-200 leading-relaxed">{prob.hint}</p>}
             </div>
           </div>
         </div>
@@ -310,12 +310,12 @@ const DsaArenaStudio: React.FC<DsaArenaStudioProps> = ({ onBack }) => {
               </div>
             )}
             {results.length === 0 && !errMsg ? (
-              <div className="text-xs font-mono text-slate-600">Click "Run All Cases" to execute test cases.</div>
+              <div className="text-xs sm:text-sm font-mono text-slate-500">Click "Run All Cases" to execute test cases.</div>
             ) : (
               results.map((r, i) => (
                 <div
                   key={i}
-                  className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs font-mono ${
+                  className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs sm:text-sm font-mono ${
                     r.pass
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-300'

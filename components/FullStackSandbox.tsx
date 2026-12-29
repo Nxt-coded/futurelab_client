@@ -3023,7 +3023,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">
                         MERN Stack
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Multi-file Express, Node HTTP, MongoDB collections, and React with a built-in REST endpoint tester and line-level error tracker.
                       </p>
                     </div>
@@ -3061,7 +3061,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-sky-300 transition-colors">
                         React + Tailwind CSS
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Component workspace with package.json, index.html, Tailwind utility styling, and instant desktop/mobile responsive preview.
                       </p>
                     </div>
@@ -3094,7 +3094,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
                         JavaScript Coding Studio
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Structured lessons, knowledge quizzes, and live unit tests covering Variables, Data Types &amp; Methods, Functions, OOP Classes, and Async JS.
                       </p>
                     </div>
@@ -3129,7 +3129,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-purple-300 transition-colors">
                         Git &amp; GitHub Terminal
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Learn repositories, staging, commits, branching, merge conflicts, and Pull Requests across 11 validated terminal scenarios.
                       </p>
                     </div>
@@ -3162,7 +3162,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-rose-300 transition-colors">
                         Auth &amp; JWT Security Lab
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Inspect live JWT tokens, practice password hashing, and write Express Bearer &amp; RBAC middleware with instant HTTP 401/403 tests.
                       </p>
                     </div>
@@ -3195,7 +3195,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">
                         DSA &amp; Interview Arena
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Solve Two Sum, Palindrome, Binary Search, and Stack challenges with Big-O complexity targets and multi-case test suites.
                       </p>
                     </div>
@@ -3228,7 +3228,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-sky-300 transition-colors">
                         UI Clone &amp; Grid Studio
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Recreate real navbars, 3-column responsive grids, and hero sections side-by-side against a live Target Reference UI.
                       </p>
                     </div>
@@ -3261,7 +3261,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
                         AI Prompt &amp; API Lab
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         Experiment with system instructions, temperature, and structured JSON parsing for real AI-powered web applications.
                       </p>
                     </div>
@@ -3306,7 +3306,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-lg font-bold text-white group-hover:text-sky-300 transition-colors">
                         Start Clean (Blank Files)
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         {selectedTrack === 'mern'
                           ? 'Blank server.js and empty MongoDB so you can build routes, imports, and schemas from scratch.'
                           : 'Minimal React + Tailwind CSS skeleton (package.json, index.html, src/index.css, clean src/App.jsx).'}
@@ -3335,7 +3335,7 @@ export default function WelcomeCard({ title, count }) {
                       <h2 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">
                         Start with Seed
                       </h2>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
                         {selectedTrack === 'mern'
                           ? 'Pre-seeded students & courses MongoDB collections with multi-file Express + HTTP + React routes.'
                           : 'Starter React + Tailwind project with WelcomeCard.jsx component, interactive state, and styling.'}
@@ -3696,35 +3696,35 @@ export default function WelcomeCard({ title, count }) {
                   <span>{activeGitStage.difficulty}</span>
                 </div>
                 <h2 className="text-xl font-bold text-white mt-1">{activeGitStage.title}</h2>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">{activeGitStage.objective}</p>
+                <p className="text-sm text-slate-200 mt-2 leading-relaxed">{activeGitStage.objective}</p>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-[#070A11] p-3 space-y-2">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
+              <div className="rounded-xl border border-white/10 bg-[#070A11] p-3.5 space-y-2">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-slate-400">
                   Live Git Flow
                 </div>
                 <LearningMotionVisual track="github" stageIdx={gitStageIdx} />
-                <p className="text-[11px] text-slate-400 leading-relaxed">{activeGitStage.visualCaption}</p>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{activeGitStage.visualCaption}</p>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400">
+              <div className="space-y-3">
+                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-slate-400">
                   Concepts &amp; Basic Commands
                 </div>
                 {activeGitStage.concepts.map((c, i) => (
-                  <div key={i} className="rounded-xl border border-white/10 bg-[#080C15] p-3.5 space-y-2">
-                    <code className="inline-block px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-xs font-mono text-amber-300 font-semibold">
+                  <div key={i} className="rounded-xl border border-white/10 bg-[#080C15] p-4 space-y-2.5">
+                    <code className="inline-block px-2.5 py-1 rounded bg-white/[0.06] border border-white/10 text-sm font-mono text-amber-300 font-semibold">
                       {c.term}
                     </code>
-                    <div className="text-[11px] text-sky-300">
+                    <div className="text-xs sm:text-sm text-sky-300 leading-relaxed">
                       <span className="font-bold">Stands For: </span>
-                      <span className="text-slate-300">{c.standsFor}</span>
+                      <span className="text-slate-200">{c.standsFor}</span>
                     </div>
-                    <div className="text-[11px] text-purple-300">
+                    <div className="text-xs sm:text-sm text-purple-300 leading-relaxed">
                       <span className="font-bold">Represents: </span>
-                      <span className="text-slate-300">{c.represents}</span>
+                      <span className="text-slate-200">{c.represents}</span>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{c.explanation}</p>
+                    <p className="text-sm text-slate-200 leading-relaxed">{c.explanation}</p>
                   </div>
                 ))}
               </div>
@@ -3751,8 +3751,8 @@ export default function WelcomeCard({ title, count }) {
                   </span>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm font-semibold text-white">{activeScenario.prompt}</p>
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <p className="text-sm sm:text-base font-semibold text-white">{activeScenario.prompt}</p>
+              <div className="flex items-center justify-between gap-2 text-xs sm:text-sm text-slate-300">
                 <span>
                   Try typing the command below. Misspelled or wrong commands show an error; valid commands advance automatically.
                 </span>
@@ -3871,14 +3871,17 @@ export default function WelcomeCard({ title, count }) {
       {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-900 border-b border-slate-800">
         <div className="flex items-center gap-3">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition"
-            >
-              ← Back
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedTrack(startMode === 'react' || startMode === 'react-clean' ? 'react' : 'mern');
+              setChooserStep('mode');
+              setStartMode('chooser');
+            }}
+            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition"
+          >
+            ← Back
+          </button>
           <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg">
             🍃
           </div>
@@ -3886,7 +3889,7 @@ export default function WelcomeCard({ title, count }) {
             <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
               Multi-File Express, HTTP, React &amp; MongoDB Sandbox
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               Create modules, import/require across files, test endpoints &amp; track errors live
             </p>
           </div>
@@ -4421,7 +4424,7 @@ export default function WelcomeCard({ title, count }) {
                   <div className="text-xs font-black uppercase tracking-widest text-amber-300">
                     Auto-Graded Sandbox Challenges
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-sm text-slate-300 mt-1">
                     Verify your live endpoints or React UI directly against automated checks to earn XP.
                   </p>
                 </div>
@@ -4475,7 +4478,7 @@ export default function WelcomeCard({ title, count }) {
                           {ch.xp}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">{ch.desc}</p>
+                      <p className="text-sm text-slate-200 leading-relaxed">{ch.desc}</p>
                       <button
                         type="button"
                         onClick={() => runSandboxChallenge(ch.id)}
@@ -4773,16 +4776,16 @@ export default function WelcomeCard({ title, count }) {
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
                       <div className="border-l-2 border-indigo-400/80 pl-4 space-y-1">
-                        <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-indigo-300">
+                        <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-indigo-300">
                           Objective
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">{stage.objective}</p>
+                        <p className="text-sm text-slate-200 leading-relaxed">{stage.objective}</p>
                       </div>
                       <div className="border-l-2 border-emerald-400/80 pl-4 space-y-1">
-                        <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-emerald-300">
+                        <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-300">
                           Expected Outcome
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">{stage.outcome}</p>
+                        <p className="text-sm text-slate-200 leading-relaxed">{stage.outcome}</p>
                       </div>
                     </div>
                   </header>
@@ -4800,7 +4803,7 @@ export default function WelcomeCard({ title, count }) {
                     </div>
                     <div className="p-4 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:16px_16px]">
                       <LearningMotionVisual track={trackKey} stageIdx={safeIdx} />
-                      <p className="mt-2.5 text-[11px] text-slate-400 leading-relaxed">{stage.visualCaption}</p>
+                      <p className="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">{stage.visualCaption}</p>
                     </div>
                   </section>
 
@@ -4825,21 +4828,21 @@ export default function WelcomeCard({ title, count }) {
                               0{cIdx + 1}
                             </span>
                           </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
-                            <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-3 py-2 text-slate-300">
-                              <span className="font-mono text-[10px] uppercase tracking-wider text-sky-400 block mb-0.5">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                            <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-3 py-2 text-slate-200 leading-relaxed">
+                              <span className="font-mono text-[11px] uppercase tracking-wider text-sky-400 block mb-0.5">
                                 Stands For
                               </span>
                               {c.standsFor}
                             </div>
-                            <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-3 py-2 text-slate-300">
-                              <span className="font-mono text-[10px] uppercase tracking-wider text-indigo-400 block mb-0.5">
+                            <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] px-3 py-2 text-slate-200 leading-relaxed">
+                              <span className="font-mono text-[11px] uppercase tracking-wider text-indigo-400 block mb-0.5">
                                 Represents
                               </span>
                               {c.represents}
                             </div>
                           </div>
-                          <p className="text-xs text-slate-300 leading-relaxed">{c.explanation}</p>
+                          <p className="text-sm text-slate-200 leading-relaxed">{c.explanation}</p>
                         </div>
                       ))}
                     </div>
@@ -4856,7 +4859,7 @@ export default function WelcomeCard({ title, count }) {
                           <span className="w-6 h-6 rounded-md bg-white/[0.05] border border-white/10 font-mono text-[11px] font-bold text-amber-300 flex items-center justify-center shrink-0">
                             {mIdx + 1}
                           </span>
-                          <p className="text-xs text-slate-200 leading-relaxed pt-0.5">{stepText}</p>
+                          <p className="text-sm text-slate-200 leading-relaxed pt-0.5">{stepText}</p>
                         </div>
                       ))}
                     </div>
@@ -4865,11 +4868,11 @@ export default function WelcomeCard({ title, count }) {
                   {/* Checkpoint & Optional Hint */}
                   <section className="grid grid-cols-1 gap-4">
                     <div className="rounded-xl border border-white/10 bg-[#080C15] p-4 space-y-3">
-                      <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-purple-300">
+                      <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-purple-300">
                         Checkpoint Quiz
                       </div>
-                      <p className="text-xs font-semibold text-white">{stage.quiz.question}</p>
-                      <div className="space-y-1.5">
+                      <p className="text-sm font-semibold text-white leading-relaxed">{stage.quiz.question}</p>
+                      <div className="space-y-2">
                         {stage.quiz.options.map((opt, oIdx) => {
                           const picked = learnQuizAnswer === oIdx;
                           const isCorrect = oIdx === stage.quiz.correctIndex;
@@ -4878,7 +4881,7 @@ export default function WelcomeCard({ title, count }) {
                               key={oIdx}
                               type="button"
                               onClick={() => setLearnQuizAnswer(oIdx)}
-                              className={`w-full text-left px-3.5 py-2 rounded-lg border text-xs transition ${learnQuizAnswer === null
+                              className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition ${learnQuizAnswer === null
                                 ? 'bg-white/[0.02] border-white/10 text-slate-200 hover:border-indigo-400/60'
                                 : isCorrect
                                   ? 'bg-emerald-500/15 border-emerald-500/60 text-emerald-200'
@@ -4894,7 +4897,7 @@ export default function WelcomeCard({ title, count }) {
                       </div>
                       {learnQuizAnswer !== null && (
                         <p
-                          className={`text-xs px-3 py-2 rounded-lg border ${learnQuizAnswer === stage.quiz.correctIndex
+                          className={`text-sm px-3.5 py-2.5 rounded-lg border leading-relaxed ${learnQuizAnswer === stage.quiz.correctIndex
                             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                             : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
                             }`}
@@ -4908,10 +4911,10 @@ export default function WelcomeCard({ title, count }) {
                     <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-xs font-semibold text-slate-200">
+                          <div className="text-sm font-semibold text-slate-200">
                             Reference Hint ({stage.hintFile})
                           </div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-xs text-slate-400">
                             Try coding from scratch first. Reveal only if you get stuck.
                           </div>
                         </div>

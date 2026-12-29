@@ -109,7 +109,7 @@ const UiCloneStudio: React.FC<UiCloneStudioProps> = ({ onBack }) => {
             <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
               CSS Grid, Flexbox &amp; React Hooks UI Studio
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               {UI_STAGE_GROUPS.length} Stages · {totalChallenges} Interactive Challenges (Simple Layouts → React Hooks Dashboards)
             </p>
           </div>
@@ -183,8 +183,8 @@ const UiCloneStudio: React.FC<UiCloneStudioProps> = ({ onBack }) => {
               <span className="text-slate-600">•</span>
               <span className="text-sky-300">{ch.concept}</span>
             </div>
-            <h2 className="text-lg font-bold text-white">{ch.title}</h2>
-            <p className="text-xs text-slate-300 leading-relaxed">{ch.brief}</p>
+            <h2 className="text-lg sm:text-xl font-bold text-white">{ch.title}</h2>
+            <p className="text-sm text-slate-200 leading-relaxed">{ch.brief}</p>
           </div>
 
           <div className="rounded-xl border border-emerald-500/25 bg-[#070A11] p-3.5 space-y-2">
@@ -270,12 +270,12 @@ const UiCloneStudio: React.FC<UiCloneStudioProps> = ({ onBack }) => {
                 Layout &amp; Hooks Verification
               </div>
               {!checkMsg ? (
-                <div className="text-xs font-mono text-slate-600">
+                <div className="text-xs sm:text-sm font-mono text-slate-500">
                   Edit TargetUI.jsx above, then click "Verify Stage".
                 </div>
               ) : (
                 <div
-                  className={`p-2.5 rounded-lg border text-xs font-mono ${
+                  className={`p-3 rounded-lg border text-xs sm:text-sm font-mono ${
                     checkMsg.pass
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-300'

@@ -237,7 +237,7 @@ const AuthSecurityLab: React.FC<AuthSecurityLabProps> = ({ onBack }) => {
             <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
               REST API &amp; Auth Security Lab
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400">
               Password hashing, JWT inspection, Bearer middleware &amp; Role-Based Access Control
             </p>
           </div>
@@ -274,19 +274,19 @@ const AuthSecurityLab: React.FC<AuthSecurityLabProps> = ({ onBack }) => {
 
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-rose-300">{stage.level}</div>
+              <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-rose-300">{stage.level}</div>
               <h2 className="text-xl font-bold text-white mt-1">{stage.title}</h2>
-              <p className="text-xs text-slate-300 mt-2 leading-relaxed">{stage.objective}</p>
+              <p className="text-sm text-slate-200 mt-2 leading-relaxed">{stage.objective}</p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#080C15] p-4 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-white/10 bg-[#080C15] p-4 space-y-3 text-sm leading-relaxed">
               <div className="text-sky-300 font-semibold">
-                Stands For: <span className="text-slate-300 font-normal">{stage.standsFor}</span>
+                Stands For: <span className="text-slate-200 font-normal">{stage.standsFor}</span>
               </div>
               <div className="text-purple-300 font-semibold">
-                Represents: <span className="text-slate-300 font-normal">{stage.represents}</span>
+                Represents: <span className="text-slate-200 font-normal">{stage.represents}</span>
               </div>
-              <p className="text-slate-300 leading-relaxed">{stage.explanation}</p>
+              <p className="text-slate-200 leading-relaxed">{stage.explanation}</p>
             </div>
 
             {/* Interactive JWT Decoder */}
@@ -351,7 +351,7 @@ const AuthSecurityLab: React.FC<AuthSecurityLabProps> = ({ onBack }) => {
                 </button>
               </div>
             </div>
-            <p className="text-xs text-slate-200 leading-relaxed">{stage.prompt}</p>
+            <p className="text-sm text-slate-200 leading-relaxed">{stage.prompt}</p>
           </div>
 
           <div className="flex-1 min-h-[200px]">
@@ -370,11 +370,11 @@ const AuthSecurityLab: React.FC<AuthSecurityLabProps> = ({ onBack }) => {
               Security Verification Result
             </div>
             {!testResult ? (
-              <div className="text-xs font-mono text-slate-600">Click "Test Security" to verify your implementation.</div>
+              <div className="text-xs sm:text-sm font-mono text-slate-500">Click "Test Security" to verify your implementation.</div>
             ) : (
               <>
                 <div
-                  className={`p-2.5 rounded-lg border text-xs font-mono ${
+                  className={`p-3 rounded-lg border text-xs sm:text-sm font-mono ${
                     testResult.pass
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
