@@ -126,7 +126,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (!id.includes("node_modules")) return;
-            if (id.includes("blockly")) return "vendor-blockly";
             if (id.includes("recharts") || id.includes("d3-")) return "vendor-charts";
             if (id.includes("monaco-editor") || id.includes("@monaco-editor")) return "vendor-monaco";
             if (id.includes("socket.io-client") || id.includes("engine.io")) return "vendor-socket";

@@ -175,5 +175,25 @@ export const PDF_TERM_PLAN_DATA: PDFTermPlan[] = [
       { week: "11", phase: "Review", topic: "Peer Testing and Review", objective: "Test another learner's API.", activities: "Swap Postman collections and README; report bugs. Security hygiene basics (no secrets in code). Fix bugs.", output: "Bug reports and fixes." },
       { week: "12", phase: "Demo Day", topic: "Demo Day", objective: "Demonstrate an API.", activities: "Live demo with Postman: run all endpoints and explain one design decision.", output: "3-4 minute demo." }
     ]
+  },
+  {
+    id: "sss3",
+    name: "SSS 3",
+    theme: "MongoDB, Express & React",
+    icon: "🍃",
+    lessons: [
+      { week: "1", phase: "Learn", topic: "Databases & NoSQL Thinking", objective: "Understand why apps need persistent databases and how documents differ from spreadsheets.", activities: "Compare in-memory arrays vs persistent databases. Explore JSON vs BSON documents, collections, and ObjectIds inside the FutureLab DB Sandbox.", output: "Designed JSON document schema for a school club or student roster." },
+      { week: "2", phase: "Learn", topic: "MongoDB Collections & Inserts", objective: "Create collections and insert single or multiple documents.", activities: "Use db.collection('students').insertOne() and insertMany() in the MongoDB Sandbox. Inspect auto-generated _id fields in the live Collection Explorer.", output: "Seeded students and courses collections with at least 6 documents." },
+      { week: "3", phase: "Learn", topic: "Querying & Filtering Data", objective: "Find documents with exact matches, comparison operators, and projections.", activities: "Write find() and findOne() queries using $gt, $lt, $in, $regex, and $or. Build a search filter for top-performing learners.", output: "5 working MongoDB query scripts with screenshots of results." },
+      { week: "4", phase: "Learn", topic: "Updating, Deleting & Indexes", objective: "Modify and clean up records safely using atomic operators.", activities: "Use updateOne() with $set and $inc (awarding XP points), plus deleteOne() with confirmation checks. Discuss unique email indexes.", output: "XP updater script and safe delete filter." },
+      { week: "5", phase: "Build", topic: "Schemas & Data Validation", objective: "Enforce clean data shapes before saving to MongoDB.", activities: "Design Mongoose-style validation rules (required fields, types, min/max bounds, default timestamps) in Express POST/PATCH handlers.", output: "Validated /api/students POST route rejecting invalid payloads with 400." },
+      { week: "6", phase: "Build", topic: "Express + MongoDB REST API", objective: "Connect Express routes directly to MongoDB CRUD operations.", activities: "Wire app.get, app.post, app.patch, and app.delete to db.collection('students') in the Full-Stack Sandbox. Test every route in the built-in API Tester.", output: "Full MongoDB-backed REST API returning proper 200/201/404 statuses." },
+      { week: "7", phase: "Build", topic: "Aggregation Pipelines & Relations", objective: "Summarise data and link collections using ObjectIds.", activities: "Link enrollments to students and courses. Run aggregate([$match, $group, $sort]) to compute average scores and total XP per class.", output: "Class analytics aggregation endpoint (/api/analytics/summary)." },
+      { week: "8", phase: "Build", topic: "Security Hygiene & Checkpoint 1", objective: "Protect database credentials and validate inputs.", activities: "Env vars (.env), never committing secrets, sanitizing req.body fields, and handling missing IDs cleanly. Checkpoint: build a Notes or Library API backed by MongoDB in 60 minutes.", output: "Checkpoint 1 pass: persistent Library/Notes API." },
+      { week: "9", phase: "Project", topic: "Project 1: React UI + fetch()", objective: "Connect a React frontend to your Express + MongoDB API.", activities: "Build a React component with useState and useEffect calling fetch('/api/students') to render live MongoDB records with loading states.", output: "React list view hydrated from MongoDB." },
+      { week: "10", phase: "Project", topic: "Project 2: Full-Stack MERN CRUD", objective: "Complete end-to-end React forms saving to MongoDB.", activities: "Add a React creation form (POST), live XP/status updater (PATCH), and remove button (DELETE) synced with the MongoDB Collection Explorer.", output: "Working React + Express + MongoDB app." },
+      { week: "11", phase: "Review", topic: "Debugging, Edge Cases & Review", objective: "Test full-stack error handling and code clarity.", activities: "Test empty inputs, duplicate entries, and 404 routes. Peer review React state updates, Express status codes, and MongoDB queries.", output: "Hardened full-stack app with peer review notes." },
+      { week: "12", phase: "Demo Day", topic: "Demo Day: Live MERN Showcase", objective: "Present an end-to-end database-backed web app.", activities: "Demonstrate adding, querying, and updating records in React and verify the live document changes in MongoDB.", output: "4-minute full-stack live demo." }
+    ]
   }
 ];

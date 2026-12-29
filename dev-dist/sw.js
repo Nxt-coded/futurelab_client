@@ -82,11 +82,12 @@ define(['./workbox-1fbd7631'], (function (workbox) { 'use strict';
     "revision": "d41d8cd98f00b204e9800998ecf8427e"
   }, {
     "url": "index.html",
-    "revision": "0.umer38tgdbg"
+    "revision": "0.3mkj4sdfgm"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
-    allowlist: [/^\/$/]
+    allowlist: [/^\/$/],
+    denylist: [/^\/llms\.txt$/, /^\/llms-full\.txt$/, /^\/robots\.txt$/, /^\/sitemap\.xml$/]
   }));
   workbox.registerRoute(/^https:\/\/images\.unsplash\.com\/.*/, new workbox.CacheFirst({
     "cacheName": "unsplash-images",

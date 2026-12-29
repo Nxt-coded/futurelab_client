@@ -245,6 +245,7 @@ export type NavigationItem =
   | "Admin Users"
   | "School Registry"
   | "Coding Engine"
+  | "DB Sandbox"
   | "Engine Blocks"
   | "Junior Code"
   | "ML4Kids"

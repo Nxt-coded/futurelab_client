@@ -64,9 +64,9 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
     if (isOnline) {
       return { isOnline: true, label: 'Online', subText: 'Active now' };
     }
-    return { 
-      isOnline: false, 
-      label: 'Offline', 
+    return {
+      isOnline: false,
+      label: 'Offline',
       subText: moment(lastActive).fromNow()
     };
   };
@@ -117,8 +117,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
       role === 'isAdmin'
         ? 'Platform Super Admin'
         : role === 'isSchoolAdmin'
-        ? 'School Admin'
-        : 'Instructor / Trainer';
+          ? 'School Admin'
+          : 'Instructor / Trainer';
     setPendingRoleChange({
       userId: user._id,
       userName: user.fullName || (user as any).FullName || user.email || 'this user',
@@ -210,7 +210,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
 
   const handleToggleSchoolSuspension = async (schoolId: string, schoolName: string, currentlySuspended: boolean) => {
     const action = currentlySuspended ? 'unsuspend' : 'suspend';
-    const message = currentlySuspended 
+    const message = currentlySuspended
       ? `Are you sure you want to restore access for ${schoolName}? Students will be able to log in again.`
       : `Are you sure you want to suspend ${schoolName}? This will block all students from this school from accessing the platform.`;
 
@@ -370,9 +370,9 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
 
   if (selectedUser) {
     return (
-      <StudentProgressDetail 
-        user={selectedUser} 
-        onBack={() => setSelectedUser(null)} 
+      <StudentProgressDetail
+        user={selectedUser}
+        onBack={() => setSelectedUser(null)}
       />
     );
   }
@@ -384,19 +384,19 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
           <h1 className="text-5xl font-black text-white tracking-tight mb-2">Student Registry</h1>
           <p className="text-slate-400 text-lg font-medium">Manage and Review Student's Performance this community.</p>
         </div>
-        
+
         <div className="flex items-center space-x-4 bg-slate-800/50 p-2 rounded-2xl border border-slate-700/50">
           <div className="px-4 py-2 bg-indigo-600/20 rounded-xl text-indigo-400 text-sm font-black uppercase tracking-widest">
             {totalUsers} Total Users
           </div>
-          <button 
+          <button
             onClick={() => setShowSchoolModal(true)}
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-widest rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center space-x-2"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" /></svg>
             <span>Create School</span>
           </button>
-          <button 
+          <button
             onClick={() => setShowStatsModal(true)}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black uppercase tracking-widest rounded-xl border border-slate-700 transition-all flex items-center space-x-2"
           >
@@ -415,7 +415,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 <h2 className="text-4xl font-black text-white italic tracking-tighter mb-1">Institutional Overview</h2>
                 <p className="text-slate-400 font-medium text-sm">Real-time engagement metrics across all registered schools.</p>
               </div>
-              <button 
+              <button
                 onClick={() => setShowStatsModal(false)}
                 className="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white hover:border-indigo-500 transition-all shadow-lg"
               >
@@ -454,8 +454,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                                 )}
                               </div>
                               <span className="text-slate-500 text-xs font-medium">
-                                {school.address || 'Global Campus'} 
-                                <span className="mx-2 opacity-30">|</span> 
+                                {school.address || 'Global Campus'}
+                                <span className="mx-2 opacity-30">|</span>
                                 <span className="text-indigo-400 font-black">Code: {school.schoolCode}</span>
                               </span>
                             </div>
@@ -466,7 +466,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                             </span>
                           </td>
                           <td className="py-6 px-4 text-center">
-                             <span className="bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-xl border border-emerald-500/20 font-black text-sm">
+                            <span className="bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-xl border border-emerald-500/20 font-black text-sm">
                               {school.instructorCount}
                             </span>
                           </td>
@@ -477,21 +477,21 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                           </td>
                           <td className="py-6 px-4 min-w-[240px]">
                             <div className="flex flex-col space-y-2">
-                               <div className="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase">
-                                  <span>Activity Tracker</span>
-                                  <span className="text-white italic">{school.totalUsers} Total</span>
-                               </div>
-                               <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden p-0.5">
-                                  <div 
-                                    className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.5)]"
-                                    style={{ width: `${Math.min(100, (school.totalUsers / 100) * 100)}%` }}
-                                  />
-                               </div>
+                              <div className="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase">
+                                <span>Activity Tracker</span>
+                                <span className="text-white italic">{school.totalUsers} Total</span>
+                              </div>
+                              <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden p-0.5">
+                                <div
+                                  className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.5)]"
+                                  style={{ width: `${Math.min(100, (school.totalUsers / 100) * 100)}%` }}
+                                />
+                              </div>
                             </div>
                           </td>
                           <td className="py-6 px-4 text-right">
                             <div className="flex items-center justify-end space-x-2">
-                              <button 
+                              <button
                                 onClick={() => handleOpenCalendar(school.name)}
                                 className="p-3 rounded-xl transition-all shadow-sm group/btn bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500 hover:text-white"
                                 title="Manage Calendar"
@@ -500,25 +500,24 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                               </button>
-                            <button 
-                              onClick={() => handleToggleSchoolSuspension(school._id, school.name, !!school.isSuspended)}
-                              className={`p-3 rounded-xl transition-all shadow-sm group/btn ${
-                                school.isSuspended 
-                                  ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white' 
-                                  : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white'
-                              }`}
-                              title={school.isSuspended ? 'Restore Institution' : 'Suspend Institution'}
-                            >
-                              {school.isSuspended ? (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                              ) : (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                              )}
-                            </button>
+                              <button
+                                onClick={() => handleToggleSchoolSuspension(school._id, school.name, !!school.isSuspended)}
+                                className={`p-3 rounded-xl transition-all shadow-sm group/btn ${school.isSuspended
+                                    ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white'
+                                    : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white'
+                                  }`}
+                                title={school.isSuspended ? 'Restore Institution' : 'Suspend Institution'}
+                              >
+                                {school.isSuspended ? (
+                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                                ) : (
+                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
+                                )}
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -528,7 +527,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 </div>
               )}
             </div>
-            
+
             <div className="p-8 bg-slate-900/50 border-t border-slate-700/50 flex items-center justify-between">
               <div className="flex items-center space-x-3 text-emerald-400">
                 <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
@@ -549,14 +548,14 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 <h2 className="text-2xl font-black text-white italic tracking-tight mb-1">Calendar: {selectedSchoolForCalendar}</h2>
                 <p className="text-slate-400 font-medium text-sm">Manage curriculum events and topics for this school.</p>
               </div>
-              <button 
+              <button
                 onClick={() => setShowCalendarModal(false)}
                 className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-all"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto p-8 custom-scroll space-y-6">
               {/* Add New Event Form */}
               <form onSubmit={handleAddCalendarEvent} className="bg-slate-900/50 p-6 rounded-2xl border border-slate-700">
@@ -564,8 +563,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Date</label>
-                    <input 
-                      type="date" 
+                    <input
+                      type="date"
                       value={newCalendarDate}
                       onChange={(e) => setNewCalendarDate(e.target.value)}
                       required
@@ -575,15 +574,15 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                   <div className="md:col-span-2">
                     <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Topic Learnt</label>
                     <div className="flex gap-2">
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
                         value={newCalendarTopic}
                         onChange={(e) => setNewCalendarTopic(e.target.value)}
                         placeholder="e.g. Introduction to Python"
                         required
                         className="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 font-bold"
                       />
-                      <button 
+                      <button
                         type="submit"
                         disabled={isAddingCalendarEvent}
                         className="px-6 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl shadow-lg transition-all flex items-center justify-center disabled:opacity-50 uppercase text-[10px] tracking-widest"
@@ -633,12 +632,12 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
           <div className="bg-slate-800 border border-slate-700 w-full max-w-md rounded-[2.5rem] p-10 shadow-3xl animate-in zoom-in-95 duration-300">
             <h2 className="text-3xl font-black text-white italic tracking-tight mb-2">Register School</h2>
             <p className="text-slate-400 font-medium mb-8 text-sm">Add a new institution to ensure naming consistency.</p>
-            
+
             <form onSubmit={handleCreateSchool} className="space-y-6">
               <div>
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Official Name</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={newSchoolName}
                   onChange={(e) => setNewSchoolName(e.target.value)}
                   placeholder="Future Lab Academy"
@@ -648,8 +647,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
               </div>
               <div>
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Location / Address</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={newSchoolAddress}
                   onChange={(e) => setNewSchoolAddress(e.target.value)}
                   placeholder="Lagos, Nigeria"
@@ -658,14 +657,14 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
               </div>
 
               <div className="flex gap-4 pt-4">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setShowSchoolModal(false)}
                   className="flex-1 py-4 bg-slate-900 text-slate-400 font-black rounded-2xl border border-slate-700 hover:bg-slate-700 transition-all"
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={isCreatingSchool}
                   className="flex-2 py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl shadow-xl shadow-indigo-600/20 transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
@@ -685,8 +684,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
       {/* Filters */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="relative group">
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Search by name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -696,8 +695,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
         </div>
 
         <div className={`relative ${isSchoolContext ? 'opacity-60' : ''}`}>
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder={isSchoolContext ? `School: ${userData?.schoolName || 'Specified'}` : "Filter by school..."}
             value={schoolFilter}
             disabled={isSchoolContext}
@@ -707,8 +706,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
         </div>
 
         <div className="relative">
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Filter by grade..."
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
@@ -730,7 +729,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 <p className="text-amber-500/80 font-bold text-sm tracking-wide">There are {users.filter(u => u.isInstructorPending && !u.isInstructor).length} users waiting for your approval to become Trainers.</p>
               </div>
             </div>
-            <button 
+            <button
               onClick={() => setShowPendingOnly(prev => !prev)}
               className="px-8 py-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black rounded-2xl transition-all shadow-lg shadow-amber-500/20 uppercase text-xs tracking-widest"
             >
@@ -749,16 +748,16 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </div>
-            
+
             <h2 className="text-3xl font-black text-white italic tracking-tight mb-2">Delete User?</h2>
             <p className="text-slate-400 font-medium mb-8 text-sm leading-relaxed">
-              Are you sure you want to delete <span className="text-white font-bold">{userToDelete?.fullName || (userToDelete as any).FullName}</span>? 
+              Are you sure you want to delete <span className="text-white font-bold">{userToDelete?.fullName || (userToDelete as any).FullName}</span>?
               This action is <span className="text-rose-400 font-bold italic">permanent</span> and will remove all their progress, scores, and profile data.
             </p>
-            
+
             <div className="flex gap-4">
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => {
                   setShowDeleteModal(false);
                   setUserToDelete(null);
@@ -767,7 +766,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
               >
                 Cancel
               </button>
-              <button 
+              <button
                 onClick={handleDeleteUser}
                 disabled={isDeleting}
                 className="flex-1 py-4 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-2xl shadow-xl shadow-rose-600/20 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 uppercase tracking-widest text-[10px]"
@@ -817,11 +816,10 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 type="button"
                 disabled={isUpdatingRole}
                 onClick={confirmToggleRole}
-                className={`flex-1 py-3.5 font-black rounded-xl transition uppercase tracking-widest text-[10px] text-white disabled:opacity-50 ${
-                  pendingRoleChange.role === 'isAdmin'
+                className={`flex-1 py-3.5 font-black rounded-xl transition uppercase tracking-widest text-[10px] text-white disabled:opacity-50 ${pendingRoleChange.role === 'isAdmin'
                     ? 'bg-rose-600 hover:bg-rose-500'
                     : 'bg-indigo-600 hover:bg-indigo-500'
-                }`}
+                  }`}
               >
                 {isUpdatingRole ? 'Updating...' : 'Confirm Change'}
               </button>
@@ -850,7 +848,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
               {loading ? (
                 <tr>
                   <td colSpan={8} className="px-10 py-20 text-center text-slate-500 font-bold italic animate-pulse">
-                    Scanning neural network for user data...
+                    Searching for user data...
                   </td>
                 </tr>
               ) : (showPendingOnly ? users.filter(u => u.isInstructorPending && !u.isInstructor) : users).length === 0 ? (
@@ -877,12 +875,11 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               )}
                             </div>
                             {/* Online / Offline status badge on avatar */}
-                            <span 
-                              className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-900 flex items-center justify-center ${
-                                statusInfo.isOnline 
-                                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]' 
+                            <span
+                              className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-900 flex items-center justify-center ${statusInfo.isOnline
+                                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
                                   : 'bg-slate-600'
-                              }`}
+                                }`}
                               title={statusInfo.isOnline ? 'Online' : statusInfo.subText}
                             >
                               {statusInfo.isOnline && <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping opacity-75" />}
@@ -891,12 +888,11 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                           <div>
                             <div className="flex items-center space-x-2">
                               <p className="text-white font-bold group-hover:text-indigo-400 transition-colors">{user.fullName || (user as any).FullName || 'Unknown User'}</p>
-                              <span 
-                                className={`px-2 py-0.5 text-[8px] font-black uppercase tracking-wider rounded-full border flex items-center gap-1.5 ${
-                                  statusInfo.isOnline 
-                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
+                              <span
+                                className={`px-2 py-0.5 text-[8px] font-black uppercase tracking-wider rounded-full border flex items-center gap-1.5 ${statusInfo.isOnline
+                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
                                     : 'bg-slate-800/80 text-slate-400 border-slate-700/60'
-                                }`}
+                                  }`}
                               >
                                 <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.isOnline ? 'bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-slate-500'}`} />
                                 {statusInfo.isOnline ? 'Online' : 'Offline'}
@@ -914,146 +910,154 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                           </div>
                         </div>
                       </td>
-                    <td className="px-10 py-6">
-                      <p className="text-slate-300 font-semibold">{user.schoolName || 'Independent'}</p>
-                    </td>
-                    <td className="px-10 py-6 text-slate-300 font-semibold">
-                      {user.grade || 'Not Specified'}
-                    </td>
-                    <td className="px-10 py-6">
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center w-32">
-                          <span className="text-[10px] font-black text-indigo-400">{(user.totalXP || 0).toLocaleString()} XP</span>
-                          <span className="text-[10px] font-black text-slate-500">{(user.missionsCompleted || 0)}/{(user.totalMissions || 0)}</span>
-                        </div>
-                        <div className="w-32 h-1.5 bg-slate-700/50 rounded-full overflow-hidden p-[0.5px]">
-                          <div 
-                            className="h-full bg-indigo-500 rounded-full shadow-[0_0_8px_rgba(99,102,241,0.4)]" 
-                            style={{ width: `${user.totalMissions ? ((user.missionsCompleted || 0) / user.totalMissions) * 100 : 0}%` }} 
-                          />
-                        </div>
-                        {user.lastActivityAt && (
-                          <div className="flex flex-col text-[9px] text-slate-500">
-                             <div className="flex items-center space-x-1">
+                      <td className="px-10 py-6">
+                        <p className="text-slate-300 font-semibold">{user.schoolName || 'Independent'}</p>
+                      </td>
+                      <td className="px-10 py-6 text-slate-300 font-semibold">
+                        {user.grade || 'Not Specified'}
+                      </td>
+                      <td className="px-10 py-6">
+                        <div className="space-y-2">
+                          <div className="flex justify-between items-center w-32">
+                            <span className="text-[10px] font-black text-indigo-400">{(user.totalXP || 0).toLocaleString()} XP</span>
+                            <span className="text-[10px] font-black text-slate-500">{(user.missionsCompleted || 0)}/{(user.totalMissions || 0)}</span>
+                          </div>
+                          <div className="w-32 h-1.5 bg-slate-700/50 rounded-full overflow-hidden p-[0.5px]">
+                            <div
+                              className="h-full bg-indigo-500 rounded-full shadow-[0_0_8px_rgba(99,102,241,0.4)]"
+                              style={{ width: `${user.totalMissions ? ((user.missionsCompleted || 0) / user.totalMissions) * 100 : 0}%` }}
+                            />
+                          </div>
+                          {user.lastActivityAt && (
+                            <div className="flex flex-col text-[9px] text-slate-500">
+                              <div className="flex items-center space-x-1">
                                 <span className="font-bold text-amber-500/80">+{user.lastPoints} XP</span>
                                 <span className="opacity-50">•</span>
                                 <span className="truncate max-w-[80px]">{user.lastActivityTitle}</span>
-                             </div>
-                             <div className="font-medium text-white opacity-90 mt-2">
+                              </div>
+                              <div className="font-medium text-white opacity-90 mt-2">
                                 {/* {new Date(user.lastActivityAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })} */}
                                 {moment(user.lastActivityAt).format("ddd, DD-MM-YYYY: HH:mm")}
-                             </div>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-10 py-6">
-                      <div className="flex items-center space-x-2">
-                        <span className={`text-sm font-black ${
-                          (user.averageScore || 0) >= 90 ? 'text-emerald-400' :
-                          (user.averageScore || 0) >= 70 ? 'text-indigo-400' :
-                          (user.averageScore || 0) > 0 ? 'text-amber-400' : 'text-slate-600'
-                        }`}>
-                          {user.averageScore ? `${user.averageScore}%` : 'N/A'}
-                        </span>
-                        {user.averageScore ? (
-                          <div className="w-12 h-1 bg-slate-700/50 rounded-full overflow-hidden">
-                             <div 
-                               className={`h-full ${(user.averageScore || 0) >= 70 ? 'bg-indigo-500' : 'bg-amber-500'}`} 
-                               style={{ width: `${user.averageScore}%` }} 
-                             />
-                          </div>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="px-10 py-6">
-                      <div className="flex flex-col space-y-2">
-                        {userData?.isAdmin && !isSchoolContext ? (
-                          <>
-                            <button 
-                              onClick={() => requestToggleRole(user, 'isAdmin', user.isAdmin)}
-                              className={`w-[110px] text-center px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
-                                user.isAdmin 
-                                  ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 hover:bg-rose-500/30' 
-                                  : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-rose-400 hover:border-rose-500/30'
-                              }`}
-                            >
-                              Admin
-                            </button>
-                            <button 
-                              onClick={() => requestToggleRole(user, 'isSchoolAdmin', !!user.isSchoolAdmin)}
-                              className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
-                                user.isSchoolAdmin 
-                                  ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30' 
-                                  : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
-                                }`}
-                            >
-                              School Admin
-                            </button>
-                            <button 
-                              onClick={() => requestToggleRole(user, 'isInstructor', !!user.isInstructor)}
-                              className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
-                                user.isInstructor 
-                                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30' 
-                                  : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-emerald-400 hover:border-emerald-500/30'
-                              }`}
-                            >
-                              Instructor
-                            </button>
-                            {!user.isInstructor && (
-                              <button 
-                                onClick={() => requestToggleRole(user, 'isInstructor', false)}
-                                className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${
-                                  user.isInstructorPending 
-                                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30 animate-pulse active:scale-95' 
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-10 py-6">
+                        <div className="flex items-center space-x-2">
+                          <span className={`text-sm font-black ${(user.averageScore || 0) >= 90 ? 'text-emerald-400' :
+                              (user.averageScore || 0) >= 70 ? 'text-indigo-400' :
+                                (user.averageScore || 0) > 0 ? 'text-amber-400' : 'text-slate-600'
+                            }`}>
+                            {user.averageScore ? `${user.averageScore}%` : 'N/A'}
+                          </span>
+                          {user.averageScore ? (
+                            <div className="w-12 h-1 bg-slate-700/50 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full ${(user.averageScore || 0) >= 70 ? 'bg-indigo-500' : 'bg-amber-500'}`}
+                                style={{ width: `${user.averageScore}%` }}
+                              />
+                            </div>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="px-10 py-6">
+                        <div className="flex flex-col space-y-2">
+                          {userData?.isAdmin && !isSchoolContext ? (
+                            <>
+                              <button
+                                onClick={() => requestToggleRole(user, 'isAdmin', user.isAdmin)}
+                                className={`w-[110px] text-center px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isAdmin
+                                    ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 hover:bg-rose-500/30'
+                                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-rose-400 hover:border-rose-500/30'
+                                  }`}
+                              >
+                                Admin
+                              </button>
+                              <button
+                                onClick={() => requestToggleRole(user, 'isSchoolAdmin', !!user.isSchoolAdmin)}
+                                className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isSchoolAdmin
+                                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30'
                                     : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
-                                }`}
+                                  }`}
                               >
-                                Approve Trainer
+                                School Admin
                               </button>
-                            )}
-                          </>
-                        ) : (
-                          <>
-                            {user.isAdmin ? (
-                              <span className="w-[110px] text-center px-3 py-1 bg-rose-500/10 text-rose-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-rose-500/20">Admin</span>
-                            ) : user.isSchoolAdmin ? (
-                              <span className="w-[110px] text-center  px-3 py-1 bg-amber-500/10 text-amber-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-amber-500/20">School Admin</span>
-                            ) : user.isInstructor ? (
+                              <button
+                                onClick={() => requestToggleRole(user, 'isInstructor', !!user.isInstructor)}
+                                className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isInstructor
+                                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30'
+                                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-emerald-400 hover:border-emerald-500/30'
+                                  }`}
+                              >
+                                Instructor
+                              </button>
+                              {!user.isInstructor && (
+                                <button
+                                  onClick={() => requestToggleRole(user, 'isInstructor', false)}
+                                  className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isInstructorPending
+                                      ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30 animate-pulse active:scale-95'
+                                      : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
+                                    }`}
+                                >
+                                  Approve Trainer
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              {user.isAdmin ? (
+                                <span className="w-[110px] text-center px-3 py-1 bg-rose-500/10 text-rose-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-rose-500/20">Admin</span>
+                              ) : user.isSchoolAdmin ? (
+                                <span className="w-[110px] text-center  px-3 py-1 bg-amber-500/10 text-amber-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-amber-500/20">School Admin</span>
+                              ) : user.isInstructor ? (
                                 <span className="w-[110px] text-center px-3 py-1 bg-emerald-500/10 text-emerald-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-emerald-500/20">Instructor</span>
-                            ) : (
+                              ) : (
                                 <span className="w-[110px] text-center px-3 py-1 bg-indigo-500/10 text-indigo-400 text-[9px] font-black uppercase tracking-widest rounded-lg border border-indigo-500/20">Learner</span>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-10 py-6 text-slate-500 text-sm font-medium">
-                      {new Date(user.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-10 py-6">
-                      <div className="flex items-center space-x-3">
-                        <button 
-                          onClick={() => setSelectedUser(user)}
-                          className="p-3 bg-indigo-600/10 text-indigo-400 rounded-xl border border-indigo-500/20 hover:bg-indigo-600/20 transition-all font-black text-[10px] uppercase tracking-widest flex items-center space-x-2 whitespace-nowrap"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
-                          <span>Track Progress</span>
-                        </button>
-                        
-                        {userData?.isAdmin && (
-                          <div className="flex items-center space-x-2">
-                            {user.isInstructorPending && !user.isInstructor && (
-                              <button 
-                                onClick={() => requestToggleRole(user, 'isInstructor', false)}
-                                className="px-4 py-3 bg-amber-500 text-slate-900 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20 flex items-center space-x-2 animate-in zoom-in-95"
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-10 py-6 text-slate-500 text-sm font-medium">
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-10 py-6">
+                        <div className="flex items-center space-x-3">
+                          <button
+                            onClick={() => setSelectedUser(user)}
+                            className="p-3 bg-indigo-600/10 text-indigo-400 rounded-xl border border-indigo-500/20 hover:bg-indigo-600/20 transition-all font-black text-[10px] uppercase tracking-widest flex items-center space-x-2 whitespace-nowrap"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                            <span>Track Progress</span>
+                          </button>
+
+                          {userData?.isAdmin && (
+                            <div className="flex items-center space-x-2">
+                              {user.isInstructorPending && !user.isInstructor && (
+                                <button
+                                  onClick={() => requestToggleRole(user, 'isInstructor', false)}
+                                  className="px-4 py-3 bg-amber-500 text-slate-900 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20 flex items-center space-x-2 animate-in zoom-in-95"
+                                >
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                  <span>Approve as Trainer</span>
+                                </button>
+                              )}
+
+                              <button
+                                onClick={() => {
+                                  setUserToDelete(user);
+                                  setShowDeleteModal(true);
+                                }}
+                                className="p-3 bg-rose-500/10 text-rose-500 rounded-xl border border-rose-500/20 hover:bg-rose-500/20 transition-all flex-shrink-0"
+                                title="Delete User"
                               >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                <span>Approve as Trainer</span>
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                               </button>
-                            )}
-                            
-                            <button 
+                            </div>
+                          )}
+                          {!userData?.isAdmin && userData?.isInstructor && (
+                            <button
                               onClick={() => {
                                 setUserToDelete(user);
                                 setShowDeleteModal(true);
@@ -1063,26 +1067,13 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                             >
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                             </button>
-                          </div>
-                        )}
-                        {!userData?.isAdmin && userData?.isInstructor && (
-                           <button 
-                              onClick={() => {
-                                setUserToDelete(user);
-                                setShowDeleteModal(true);
-                              }}
-                              className="p-3 bg-rose-500/10 text-rose-500 rounded-xl border border-rose-500/20 hover:bg-rose-500/20 transition-all flex-shrink-0"
-                              title="Delete User"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                            </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -1120,11 +1111,10 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                   <button
                     key={p}
                     onClick={() => setPage(p as number)}
-                    className={`w-9 h-9 rounded-xl font-black text-xs transition-all ${
-                      page === p
+                    className={`w-9 h-9 rounded-xl font-black text-xs transition-all ${page === p
                         ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
                         : 'bg-slate-800 border border-slate-700 text-slate-400 hover:bg-slate-700'
-                    }`}
+                      }`}
                   >
                     {p}
                   </button>

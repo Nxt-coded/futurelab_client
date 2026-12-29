@@ -79,8 +79,8 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Assignment Title</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -92,8 +92,8 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Subject</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
@@ -103,8 +103,8 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
               </div>
               <div>
                 <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Due Date</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
@@ -117,7 +117,7 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Priority</label>
-                <select 
+                <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as any)}
                   className="w-full bg-slate-900/50 border border-slate-700 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 transition-all font-medium appearance-none"
@@ -129,8 +129,8 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
               </div>
               <div>
                 <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">XP Points</label>
-                <input 
-                  type="number" 
+                <input
+                  type="number"
                   required
                   value={points}
                   onChange={(e) => setPoints(parseInt(e.target.value))}
@@ -147,7 +147,7 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
                     <span key={school} className="px-3 py-1 bg-indigo-600 text-white text-[10px] font-black uppercase rounded-lg flex items-center gap-2">
                       {school}
                       {(targetSchools.length > 1 || school !== 'General') && (
-                        <button 
+                        <button
                           type="button"
                           onClick={() => setTargetSchools(targetSchools.filter(s => s !== school))}
                           className="hover:text-rose-400"
@@ -159,9 +159,9 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
                   ))}
                   {targetSchools.length === 0 && <span className="text-slate-600 text-[10px] font-bold uppercase italic p-1">No schools selected</span>}
                 </div>
-                
+
                 <div className="flex gap-3">
-                  <select 
+                  <select
                     className="flex-1 bg-slate-900/50 border border-slate-700 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 transition-all font-medium appearance-none cursor-pointer"
                     onChange={(e) => {
                       const val = e.target.value;
@@ -186,7 +186,7 @@ const EditAssignmentModal: React.FC<EditAssignmentModalProps> = ({ assignment, o
           </div>
 
           <div className="pt-6">
-            <button 
+            <button
               type="submit"
               disabled={isLoading}
               className="w-full py-5 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-[2rem] shadow-xl shadow-indigo-600/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center space-x-3 text-lg"

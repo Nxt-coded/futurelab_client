@@ -18,6 +18,7 @@ const Focus = lazy(() => import("./components/Focus"));
 const Settings = lazy(() => import("./components/Settings"));
 const AdminUsers = lazy(() => import("./components/AdminUsers"));
 const CodingEngine = lazy(() => import("./components/CodingEngine"));
+const FullStackSandbox = lazy(() => import("./components/FullStackSandbox"));
 const EngineBlocks = lazy(() => import("./components/EngineBlocks"));
 const ML4Kids = lazy(() => import("./components/ML4Kids"));
 const NextTeach = lazy(() => import("./components/NextTeach"));
@@ -60,6 +61,7 @@ const TAB_TO_HASH: Record<NavigationItem, string> = {
   "Super Test": "super-test",
   Games: "fun-activities",
   "Coding Engine": "coding-engine",
+  "DB Sandbox": "advance-coding",
   Analytics: "analytics",
   "Engine Blocks": "engine-blocks",
   ML4Kids: "ml4kids",
@@ -403,7 +405,7 @@ const App: React.FC = () => {
                 forceLogoutAndRefresh("Your account is no longer active. You have been logged out.");
               }
             })
-            .catch(() => {})
+            .catch(() => { })
             .finally(() => {
               verifying401 = false;
             });
@@ -673,6 +675,8 @@ const App: React.FC = () => {
         );
       case "Coding Engine":
         return <CodingEngine />;
+      case "DB Sandbox":
+        return <FullStackSandbox onBack={() => setActiveTab("Hub")} />;
       case "Engine Blocks":
         return <EngineBlocks />;
       case "ML4Kids":
@@ -701,12 +705,17 @@ const App: React.FC = () => {
       case "Learning Path":
         return <LearningPath user={userData} />;
       case "Term Plan":
-        return <TermPlan user={userData} />;
+        return (
+          <TermPlan
+            user={userData}
+            onOpenDBSandbox={() => setActiveTab("DB Sandbox")}
+          />
+        );
       case "Trainers":
         return (
           <AllTrainers
             userData={userData}
-            onAssign={() => {}}
+            onAssign={() => { }}
             onEngage={(trainer) => {
               handleAssignTrainer(trainer.id, trainer);
             }}
@@ -762,20 +771,20 @@ const App: React.FC = () => {
           style:
             resolvedTheme === "light"
               ? {
-                  background: "#ffffff",
-                  color: "#0f172a",
-                  border: "1px solid #cbd5e1",
-                  borderRadius: "1rem",
-                  fontWeight: "bold",
-                  boxShadow: "0 10px 25px rgba(15, 23, 42, 0.12)",
-                }
+                background: "#ffffff",
+                color: "#0f172a",
+                border: "1px solid #cbd5e1",
+                borderRadius: "1rem",
+                fontWeight: "bold",
+                boxShadow: "0 10px 25px rgba(15, 23, 42, 0.12)",
+              }
               : {
-                  background: "#1e293b",
-                  color: "#fff",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: "1rem",
-                  fontWeight: "bold",
-                },
+                background: "#1e293b",
+                color: "#fff",
+                border: "1px solid rgba(255,255,255,0.1)",
+                borderRadius: "1rem",
+                fontWeight: "bold",
+              },
           success: {
             iconTheme: {
               primary: "#6366f1",

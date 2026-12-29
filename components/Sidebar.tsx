@@ -266,6 +266,26 @@ const Sidebar: React.FC<SidebarProps> = ({
         </svg>
       ),
     },
+    {
+      id: "DB Sandbox",
+      label: "Advance Coding",
+      section: "Practice",
+      icon: (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"
+          />
+        </svg>
+      ),
+    },
     // {
     //   id: "Analytics",
     //   icon: (
@@ -755,11 +775,10 @@ const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => setPreference("light")}
-            className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              resolvedTheme === "light"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
+            className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${resolvedTheme === "light"
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "text-slate-400 hover:text-slate-200"
+              }`}
           >
             <span>☀️</span>
             <span>Light</span>
@@ -767,11 +786,10 @@ const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => setPreference("dark")}
-            className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              resolvedTheme === "dark"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
+            className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${resolvedTheme === "dark"
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "text-slate-400 hover:text-slate-200"
+              }`}
           >
             <span>🌙</span>
             <span>Dark</span>

@@ -4,6 +4,7 @@ import { User } from '../types';
 
 interface TermPlanProps {
   user: User | null;
+  onOpenDBSandbox?: () => void;
 }
 
 const getPhaseStyles = (phase: string) => {
@@ -23,7 +24,7 @@ const getPhaseStyles = (phase: string) => {
   }
 };
 
-const TermPlan: React.FC<TermPlanProps> = ({ user }) => {
+const TermPlan: React.FC<TermPlanProps> = ({ user, onOpenDBSandbox }) => {
   const init = PDF_TERM_PLAN_DATA.find(g => g.name.toLowerCase() === user?.grade?.toLowerCase())?.id || PDF_TERM_PLAN_DATA[0].id;
   const [sel, setSel] = useState<string>(init);
   const grade = PDF_TERM_PLAN_DATA.find(g => g.id === sel) || PDF_TERM_PLAN_DATA[0];
@@ -46,6 +47,16 @@ const TermPlan: React.FC<TermPlanProps> = ({ user }) => {
             </h1>
             <p className='text-slate-400 mt-2 text-lg'>First Term Learning Plan • Week-by-week scheme of work</p>
           </div>
+          {onOpenDBSandbox && (
+            <button
+              type='button'
+              onClick={onOpenDBSandbox}
+              className='px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-600/25 transition flex items-center gap-2 self-start md:self-auto'
+            >
+              <span>🍃</span>
+              <span>Open MongoDB &amp; MERN Sandbox →</span>
+            </button>
+          )}
         </div>
       </div>
       

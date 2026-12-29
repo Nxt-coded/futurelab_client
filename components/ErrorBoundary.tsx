@@ -22,6 +22,20 @@ class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Error Boundary caught:', error, errorInfo);
+    const msg = error?.message || '';
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('error loading dynamically imported module') ||
+      msg.includes('Loading chunk');
+    if (isChunkError && typeof window !== 'undefined') {
+      const key = 'fl_chunk_reload_at';
+      const last = Number(sessionStorage.getItem(key) || '0');
+      if (Date.now() - last > 15000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    }
   }
 
   render() {
@@ -37,6 +51,11 @@ class ErrorBoundary extends React.Component<Props, State> {
             <div>
               <h2 className="text-2xl font-black text-white mb-2">System Interruption</h2>
               <p className="text-slate-400 font-medium">Something went wrong while rendering this component. Our engineers have been notified.</p>
+              {this.state.error?.message && (
+                <p className="mt-3 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] font-mono text-rose-300 break-words">
+                  {this.state.error.message}
+                </p>
+              )}
             </div>
             <button
               onClick={() => this.setState({ hasError: false, error: null })}
