@@ -38,6 +38,8 @@ const Auth: React.FC<AuthProps> = ({ mode, onBack, onSwitchMode, onSuccess, onPa
 
   // Secure 2-step PIN password reset flow: 'form' -> 'request-pin' -> 'verify-pin'
   const [authView, setAuthView] = useState<'form' | 'request-pin' | 'verify-pin'>('form');
+  const [loginMethod, setLoginMethod] = useState<'email' | 'code'>('email');
+  const [studentCode, setStudentCode] = useState('');
   const [resetEmail, setResetEmail] = useState('');
   const [resetPin, setResetPin] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -128,9 +130,54 @@ const Auth: React.FC<AuthProps> = ({ mode, onBack, onSwitchMode, onSuccess, onPa
       }
 
       // Standard Login / Signup
+      if (mode === 'login' && loginMethod === 'code') {
+        const cleanedCode = studentCode.trim().toUpperCase();
+        if (!/^[A-Z0-9]{5}$/.test(cleanedCode)) {
+          toast.error('Please enter your 5-character alphanumeric student code.');
+          return;
+        }
+        const response = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ loginCode: cleanedCode }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('userData', JSON.stringify(data.user));
+          onSuccess();
+        } else {
+          toast.error(data.message || 'Invalid student login code');
+        }
+        return;
+      }
+
       const formData = new FormData(e.currentTarget as HTMLFormElement);
-      const email = String(formData.get('email') || '').trim().toLowerCase();
+      const rawIdentifier = String(formData.get('email') || '').trim();
+      const email = rawIdentifier.toLowerCase();
       const password = String(formData.get('password') || '');
+
+      if (mode === 'login' && /^[A-Za-z0-9]{5}$/.test(rawIdentifier)) {
+        const response = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ loginCode: rawIdentifier.toUpperCase() }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('userData', JSON.stringify(data.user));
+          onSuccess();
+        } else {
+          toast.error(data.message || 'Invalid student login code');
+        }
+        return;
+      }
+
+      if (mode === 'login' && !password) {
+        toast.error('Please enter your password or use your 5-character student code.');
+        return;
+      }
       const fullName = formData.get('fullName') ? String(formData.get('fullName')).trim() : undefined;
       const schoolCode = formData.get('schoolCode') ? String(formData.get('schoolCode')).trim() : undefined;
 
@@ -230,19 +277,19 @@ const Auth: React.FC<AuthProps> = ({ mode, onBack, onSwitchMode, onSuccess, onPa
               {authView === 'request-pin'
                 ? 'Reset Password'
                 : authView === 'verify-pin'
-                ? 'Enter Verification PIN'
-                : mode === 'login'
-                ? 'Welcome back.'
-                : 'Get Started'}
+                  ? 'Enter Verification PIN'
+                  : mode === 'login'
+                    ? 'Welcome back.'
+                    : 'Get Started'}
             </h2>
             <p className="text-slate-400 font-medium mt-2 text-sm">
               {authView === 'request-pin'
                 ? 'We will email a 6-digit single-use PIN to verify your identity.'
                 : authView === 'verify-pin'
-                ? `Enter the 6-digit PIN sent to ${resetEmail} and choose a new password.`
-                : mode === 'login'
-                ? 'Continue your engineering mastery.'
-                : 'Create your learner account — school code or independent plan.'}
+                  ? `Enter the 6-digit PIN sent to ${resetEmail} and choose a new password.`
+                  : mode === 'login'
+                    ? 'Continue your engineering mastery.'
+                    : 'Create your learner account — school code or independent plan.'}
             </p>
           </div>
 
@@ -331,179 +378,227 @@ const Auth: React.FC<AuthProps> = ({ mode, onBack, onSwitchMode, onSuccess, onPa
               </>
             ) : (
               <>
-                {mode === 'signup' && (
+                {mode === 'login' && (
+                  <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-900/90 border border-slate-700 rounded-2xl">
+                    <button
+                      type="button"
+                      onClick={() => setLoginMethod('email')}
+                      className={`py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${loginMethod === 'email'
+                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20'
+                        : 'text-slate-400 hover:text-white'
+                        }`}
+                    >
+                      Email &amp; Password
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLoginMethod('code')}
+                      className={`py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${loginMethod === 'code'
+                        ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
+                        : 'text-slate-400 hover:text-white'
+                        }`}
+                    >
+                      5-Char Student Code
+                    </button>
+                  </div>
+                )}
+
+                {mode === 'login' && loginMethod === 'code' ? (
+                  <div>
+                    <label htmlFor="auth-student-code" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
+                      5-Character Student Access Code
+                    </label>
+                    <input
+                      id="auth-student-code"
+                      type="text"
+                      maxLength={5}
+                      value={studentCode}
+                      onChange={(e) => setStudentCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5))}
+                      placeholder="A7K9P"
+                      required
+                      className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white tracking-[0.45em] text-center text-xl font-black uppercase placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all"
+                    />
+                    {/* <p className="text-xs text-slate-400 mt-2 text-center">
+                      Enter your 5-character code.
+                    </p> */}
+                  </div>
+                ) : (
                   <>
+                    {mode === 'signup' && (
+                      <>
+                        <div>
+                          <label htmlFor="auth-fullname" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
+                            Full Name
+                          </label>
+                          <input
+                            id="auth-fullname"
+                            type="text"
+                            name="fullName"
+                            placeholder="Ada Okafor"
+                            required
+                            className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium"
+                          />
+                        </div>
+
+                        <div>
+                          <label htmlFor="auth-grade" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
+                            Class / Grade Level
+                          </label>
+                          <select
+                            id="auth-grade"
+                            value={selectedGrade}
+                            onChange={(e) => setSelectedGrade(e.target.value)}
+                            required
+                            className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-bold"
+                          >
+                            {GRADE_OPTIONS.map((g) => (
+                              <option key={g} value={g}>{g}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className={isOthersSelected ? 'md:col-span-3' : 'md:col-span-2'}>
+                            <label htmlFor="auth-school" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
+                              Official School
+                            </label>
+                            <div className="relative group">
+                              <input
+                                id="auth-school"
+                                type="text"
+                                list="schools-list"
+                                value={selectedSchool}
+                                onChange={(e) => setSelectedSchool(e.target.value)}
+                                placeholder="Search your school or type Others"
+                                required
+                                className={`w-full bg-slate-900 border ${schoolError ? 'border-rose-500 ring-4 ring-rose-500/10' : isOthersSelected ? 'border-amber-500/50 focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10' : 'border-slate-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'} rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none transition-all font-bold`}
+                              />
+                              <datalist id="schools-list">
+                                {schools.map(s => (
+                                  <option key={s._id} value={s.name} />
+                                ))}
+                                <option value="Others" />
+                              </datalist>
+                              {schoolError && (
+                                <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest mt-2 ml-1">
+                                  ⚠️ Institution not registered — select a school or type &quot;Others&quot;
+                                </p>
+                              )}
+                              {isOthersSelected && (
+                                <div className="mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                                  <strong className="text-amber-300">Independent Learner Plan:</strong> Partner schools join free with their 4-digit school code. Choosing <strong>Others</strong> takes you to choose a paid Independent plan (starting from ₦15,000 / 3 months via Paystack).
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {!isOthersSelected && (
+                            <div className="md:col-span-1">
+                              <label htmlFor="auth-school-code" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
+                                School Code
+                              </label>
+                              <input
+                                id="auth-school-code"
+                                type="text"
+                                name="schoolCode"
+                                placeholder="4-Digit"
+                                required
+                                maxLength={4}
+                                pattern="\d{4}"
+                                className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium"
+                              />
+                              <p className="text-[9px] text-slate-400 mt-1.5 ml-1">Ask your teacher or school admin.</p>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+
                     <div>
-                      <label htmlFor="auth-fullname" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
-                        Full Name
+                      <label htmlFor="auth-email" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
+                        {mode === 'login' ? 'Email Address or 5-Char Student Code' : 'Email Address'}
                       </label>
                       <input
-                        id="auth-fullname"
-                        type="text"
-                        name="fullName"
-                        placeholder="Ada Okafor"
+                        id="auth-email"
+                        type={mode === 'login' ? 'text' : 'email'}
+                        name="email"
+                        placeholder={mode === 'login' ? 'student@futurelab.ng or A7K9P' : 'student@futurelab.ng'}
                         required
                         className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="auth-grade" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
-                        Class / Grade Level
-                      </label>
-                      <select
-                        id="auth-grade"
-                        value={selectedGrade}
-                        onChange={(e) => setSelectedGrade(e.target.value)}
-                        required
-                        className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-bold"
-                      >
-                        {GRADE_OPTIONS.map((g) => (
-                          <option key={g} value={g}>{g}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className={isOthersSelected ? 'md:col-span-3' : 'md:col-span-2'}>
-                        <label htmlFor="auth-school" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
-                          Official School
+                      <div className="flex justify-between items-center mb-2 ml-1">
+                        <label htmlFor="auth-password" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          Password {mode === 'signup' && '(min 8 chars)'}
                         </label>
-                        <div className="relative group">
-                          <input
-                            id="auth-school"
-                            type="text"
-                            list="schools-list"
-                            value={selectedSchool}
-                            onChange={(e) => setSelectedSchool(e.target.value)}
-                            placeholder="Search your school or type Others"
-                            required
-                            className={`w-full bg-slate-900 border ${schoolError ? 'border-rose-500 ring-4 ring-rose-500/10' : isOthersSelected ? 'border-amber-500/50 focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10' : 'border-slate-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'} rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none transition-all font-bold`}
-                          />
-                          <datalist id="schools-list">
-                            {schools.map(s => (
-                              <option key={s._id} value={s.name} />
-                            ))}
-                            <option value="Others" />
-                          </datalist>
-                          {schoolError && (
-                            <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest mt-2 ml-1">
-                              ⚠️ Institution not registered — select a school or type &quot;Others&quot;
-                            </p>
-                          )}
-                          {isOthersSelected && (
-                            <div className="mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                              <strong className="text-amber-300">Independent Learner Plan:</strong> Partner schools join free with their 4-digit school code. Choosing <strong>Others</strong> takes you to choose a paid Independent plan (starting from ₦15,000 / 3 months via Paystack).
-                            </div>
-                          )}
-                        </div>
+                        {mode === 'login' && (
+                          <button
+                            type="button"
+                            onClick={() => setAuthView('request-pin')}
+                            className="text-[10px] font-black text-indigo-400 uppercase tracking-widest hover:underline"
+                          >
+                            Forgot?
+                          </button>
+                        )}
                       </div>
-                      {!isOthersSelected && (
-                        <div className="md:col-span-1">
-                          <label htmlFor="auth-school-code" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
-                            School Code
-                          </label>
-                          <input
-                            id="auth-school-code"
-                            type="text"
-                            name="schoolCode"
-                            placeholder="4-Digit"
-                            required
-                            maxLength={4}
-                            pattern="\d{4}"
-                            className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium"
-                          />
-                          <p className="text-[9px] text-slate-400 mt-1.5 ml-1">Ask your teacher or school admin.</p>
-                        </div>
-                      )}
+                      <div className="relative">
+                        <input
+                          id="auth-password"
+                          type={showPassword ? 'text' : 'password'}
+                          name="password"
+                          placeholder="••••••••"
+                          minLength={mode === 'signup' ? 8 : undefined}
+                          required={mode === 'signup'}
+                          className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium pr-14"
+                        />
+                        <button
+                          type="button"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors"
+                        >
+                          {showPassword ? (
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" /></svg>
+                          ) : (
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                  </>
-                )}
 
-                <div>
-                  <label htmlFor="auth-email" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">
-                    Email Address
-                  </label>
-                  <input
-                    id="auth-email"
-                    type="email"
-                    name="email"
-                    placeholder="student@futurelab.ng"
-                    required
-                    className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-2 ml-1">
-                    <label htmlFor="auth-password" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                      Password {mode === 'signup' && '(min 8 chars)'}
-                    </label>
-                    {mode === 'login' && (
-                      <button
-                        type="button"
-                        onClick={() => setAuthView('request-pin')}
-                        className="text-[10px] font-black text-indigo-400 uppercase tracking-widest hover:underline"
-                      >
-                        Forgot?
-                      </button>
+                    {mode === 'signup' && (
+                      <label htmlFor="auth-consent" className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-900/60 border border-slate-700/70 cursor-pointer">
+                        <input
+                          id="auth-consent"
+                          type="checkbox"
+                          checked={guardianConsent}
+                          onChange={(e) => setGuardianConsent(e.target.checked)}
+                          required
+                          className="mt-1 w-4 h-4 rounded accent-indigo-600 shrink-0"
+                        />
+                        <span className="text-xs text-slate-300 leading-relaxed">
+                          I accept the{' '}
+                          <button
+                            type="button"
+                            onClick={() => setLegalTab('terms')}
+                            className="text-indigo-400 font-bold underline"
+                          >
+                            Terms of Service
+                          </button>{' '}
+                          and{' '}
+                          <button
+                            type="button"
+                            onClick={() => setLegalTab('privacy')}
+                            className="text-indigo-400 font-bold underline"
+                          >
+                            Privacy Policy
+                          </button>
+                          . If I am under 18, my parent, guardian, or school has approved this account.
+                        </span>
+                      </label>
                     )}
-                  </div>
-                  <div className="relative">
-                    <input
-                      id="auth-password"
-                      type={showPassword ? 'text' : 'password'}
-                      name="password"
-                      placeholder="••••••••"
-                      minLength={mode === 'signup' ? 8 : undefined}
-                      required
-                      className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-medium pr-14"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors"
-                    >
-                      {showPassword ? (
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" /></svg>
-                      ) : (
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {mode === 'signup' && (
-                  <label htmlFor="auth-consent" className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-900/60 border border-slate-700/70 cursor-pointer">
-                    <input
-                      id="auth-consent"
-                      type="checkbox"
-                      checked={guardianConsent}
-                      onChange={(e) => setGuardianConsent(e.target.checked)}
-                      required
-                      className="mt-1 w-4 h-4 rounded accent-indigo-600 shrink-0"
-                    />
-                    <span className="text-xs text-slate-300 leading-relaxed">
-                      I accept the{' '}
-                      <button
-                        type="button"
-                        onClick={() => setLegalTab('terms')}
-                        className="text-indigo-400 font-bold underline"
-                      >
-                        Terms of Service
-                      </button>{' '}
-                      and{' '}
-                      <button
-                        type="button"
-                        onClick={() => setLegalTab('privacy')}
-                        className="text-indigo-400 font-bold underline"
-                      >
-                        Privacy Policy
-                      </button>
-                      . If I am under 18, my parent, guardian, or school has approved this account.
-                    </span>
-                  </label>
+                  </>
                 )}
               </>
             )}
@@ -520,12 +615,12 @@ const Auth: React.FC<AuthProps> = ({ mode, onBack, onSwitchMode, onSuccess, onPa
                   {authView === 'request-pin'
                     ? 'Send 6-Digit Reset PIN'
                     : authView === 'verify-pin'
-                    ? 'Verify PIN & Update Password'
-                    : mode === 'login'
-                    ? 'Sign In'
-                    : isOthersSelected
-                    ? 'Continue to Plan Selection →'
-                    : 'Create Account'}
+                      ? 'Verify PIN & Update Password'
+                      : mode === 'login'
+                        ? 'Sign In'
+                        : isOthersSelected
+                          ? 'Continue to Plan Selection →'
+                          : 'Create Account'}
                 </span>
               )}
             </button>

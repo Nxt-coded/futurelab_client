@@ -45,6 +45,18 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
   const [newCalendarDate, setNewCalendarDate] = useState('');
   const [newCalendarTopic, setNewCalendarTopic] = useState('');
   const [isAddingCalendarEvent, setIsAddingCalendarEvent] = useState(false);
+  const [showCreateStudentModal, setShowCreateStudentModal] = useState(false);
+  const [studentFullName, setStudentFullName] = useState('');
+  const [studentGrade, setStudentGrade] = useState('JSS 1');
+  const [studentSchool, setStudentSchool] = useState('');
+  const [studentEmail, setStudentEmail] = useState('');
+  const [studentPassword, setStudentPassword] = useState('');
+  const [isCreatingStudent, setIsCreatingStudent] = useState(false);
+  const [createdStudentResult, setCreatedStudentResult] = useState<{ fullName: string; loginCode: string; email: string } | null>(null);
+  const [isCreatingBatch, setIsCreatingBatch] = useState(false);
+  const [batchCreatedStudents, setBatchCreatedStudents] = useState<User[]>([]);
+  const [showBatchModal, setShowBatchModal] = useState(false);
+  const [codeFilter, setCodeFilter] = useState<'all' | 'code_only' | 'unupdated' | 'given_out' | 'not_given_out'>('all');
   const LIMIT = 20;
 
   // Sync filter with context
@@ -74,13 +86,26 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
   const fetchUsers = async (currentPage = page, silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const query = new URLSearchParams({
+      const params: Record<string, string> = {
         name: searchTerm,
         school: schoolFilter,
         grade: gradeFilter,
         page: String(currentPage),
         limit: String(LIMIT),
-      }).toString();
+      };
+      if (codeFilter === 'code_only') {
+        params.codeOnly = 'true';
+      } else if (codeFilter === 'unupdated') {
+        params.codeOnly = 'true';
+        params.profileStatus = 'pending';
+      } else if (codeFilter === 'given_out') {
+        params.codeOnly = 'true';
+        params.givenOut = 'true';
+      } else if (codeFilter === 'not_given_out') {
+        params.codeOnly = 'true';
+        params.givenOut = 'false';
+      }
+      const query = new URLSearchParams(params).toString();
 
       const response = await fetch(`${API_BASE_URL}/api/user/list?${query}`, {
         headers: { 'x-auth-token': localStorage.getItem('token') || '' }
@@ -153,6 +178,111 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
       toast.error('Error connecting to server');
     } finally {
       setIsUpdatingRole(false);
+    }
+  };
+
+  const handleCreateTenStudents = async () => {
+    setIsCreatingBatch(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/user/create-students-batch`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': localStorage.getItem('token') || '',
+        },
+        body: JSON.stringify({
+          count: 10,
+          schoolName: isSchoolContext ? (userData?.schoolName || 'Independent') : (schoolFilter.trim() || 'Independent'),
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setBatchCreatedStudents(data.users || []);
+        setShowBatchModal(true);
+        toast.success('10 students created with unique 5-character codes!');
+        fetchUsers(1);
+      } else {
+        toast.error(data.message || 'Failed to create 10 students');
+      }
+    } catch (err) {
+      console.error('Batch create error:', err);
+      toast.error('Could not connect to server');
+    } finally {
+      setIsCreatingBatch(false);
+    }
+  };
+
+  const handleToggleCodeGivenOut = async (user: User) => {
+    try {
+      const nextVal = !user.codeGivenOut;
+      const response = await fetch(`${API_BASE_URL}/api/user/${user._id}/code-status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': localStorage.getItem('token') || '',
+        },
+        body: JSON.stringify({ codeGivenOut: nextVal }),
+      });
+      if (response.ok) {
+        setUsers((prev) =>
+          prev.map((u) => (u._id === user._id ? { ...u, codeGivenOut: nextVal } : u))
+        );
+        toast.success(nextVal ? `Marked ${user.loginCode} as Given Out` : `Marked ${user.loginCode} as Not Given Out`);
+      } else {
+        const data = await response.json().catch(() => ({}));
+        toast.error(data.message || 'Failed to update code status');
+      }
+    } catch (err) {
+      toast.error('Server connection error');
+    }
+  };
+
+  const handleCreateStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!studentFullName.trim()) {
+      toast.error('Please enter the student full name.');
+      return;
+    }
+    if (studentPassword.trim() && studentPassword.trim().length < 8) {
+      toast.error('Optional password must be at least 8 characters.');
+      return;
+    }
+    setIsCreatingStudent(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/user/create-student`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': localStorage.getItem('token') || '',
+        },
+        body: JSON.stringify({
+          fullName: studentFullName.trim(),
+          grade: studentGrade,
+          schoolName: isSchoolContext ? (userData?.schoolName || 'Independent') : (studentSchool.trim() || 'Independent'),
+          email: studentEmail.trim() || undefined,
+          password: studentPassword.trim() || undefined,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        toast.success(`Student created! Login code: ${data.user.loginCode}`);
+        setCreatedStudentResult({
+          fullName: data.user.fullName,
+          loginCode: data.user.loginCode,
+          email: data.user.email,
+        });
+        setStudentFullName('');
+        setStudentEmail('');
+        setStudentPassword('');
+        fetchUsers(1);
+      } else {
+        toast.error(data.message || 'Failed to create student');
+      }
+    } catch (err) {
+      console.error('Create Student error:', err);
+      toast.error('Could not connect to server');
+    } finally {
+      setIsCreatingStudent(false);
     }
   };
 
@@ -354,7 +484,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
       fetchUsers(1);
     }, 500);
     return () => clearTimeout(handler);
-  }, [searchTerm, schoolFilter, gradeFilter]);
+  }, [searchTerm, schoolFilter, gradeFilter, codeFilter]);
 
   useEffect(() => {
     fetchUsers(page);
@@ -366,7 +496,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
       fetchUsers(page, true);
     }, 15000);
     return () => clearInterval(interval);
-  }, [page, searchTerm, schoolFilter, gradeFilter]);
+  }, [page, searchTerm, schoolFilter, gradeFilter, codeFilter]);
 
   if (selectedUser) {
     return (
@@ -385,10 +515,30 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
           <p className="text-slate-400 text-lg font-medium">Manage and Review Student's Performance this community.</p>
         </div>
 
-        <div className="flex items-center space-x-4 bg-slate-800/50 p-2 rounded-2xl border border-slate-700/50">
+        <div className="flex flex-wrap items-center gap-3 bg-slate-800/50 p-2 rounded-2xl border border-slate-700/50">
           <div className="px-4 py-2 bg-indigo-600/20 rounded-xl text-indigo-400 text-sm font-black uppercase tracking-widest">
             {totalUsers} Total Users
           </div>
+          <button
+            onClick={() => {
+              setCreatedStudentResult(null);
+              setStudentSchool(isSchoolContext ? (userData?.schoolName || '') : '');
+              setShowCreateStudentModal(true);
+            }}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center space-x-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" /></svg>
+            <span>Create Student</span>
+          </button>
+          <button
+            type="button"
+            disabled={isCreatingBatch}
+            onClick={handleCreateTenStudents}
+            className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-widest rounded-xl shadow-lg shadow-amber-500/20 transition-all flex items-center space-x-2 disabled:opacity-50"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" /></svg>
+            <span>{isCreatingBatch ? 'Creating 10...' : 'Create 10 Students'}</span>
+          </button>
           <button
             onClick={() => setShowSchoolModal(true)}
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-widest rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center space-x-2"
@@ -405,6 +555,234 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
           </button>
         </div>
       </div>
+
+      {/* Batch 10 Students Created Modal */}
+      {showBatchModal && (
+        <div className="fixed inset-0 z-[116] flex items-center justify-center p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-slate-800 border border-slate-700 w-full max-w-2xl max-h-[85vh] rounded-[2.5rem] p-8 shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-2xl font-black text-white tracking-tight">10 Student Accounts Created</h2>
+                <p className="text-slate-400 text-sm mt-1">
+                  Each student has a unique 5-character code. They will be taken to Settings on first login to enter their real details.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowBatchModal(false)}
+                className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+              {batchCreatedStudents.map((st, idx) => (
+                <div
+                  key={st._id || idx}
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/70"
+                >
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={st.avatarUrl || `https://api.dicebear.com/9.x/adventurer/svg?seed=${st.loginCode}`}
+                      alt=""
+                      className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700"
+                    />
+                    <div>
+                      <div className="text-sm font-bold text-white">{st.fullName}</div>
+                      <div className="text-xs text-slate-400">
+                        Class: {st.grade || 'Others'} · {st.schoolName || 'Independent'}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(st.loginCode || '');
+                      toast.success(`Copied ${st.loginCode}`);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-sm font-black tracking-widest hover:bg-emerald-500/25 transition"
+                  >
+                    {st.loginCode}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-3 pt-5 mt-4 border-t border-slate-700/60">
+              <button
+                type="button"
+                onClick={() => {
+                  const text = batchCreatedStudents
+                    .map((s, i) => `${i + 1}. ${s.fullName} — Code: ${s.loginCode}`)
+                    .join('\n');
+                  navigator.clipboard.writeText(text);
+                  toast.success('Copied all 10 student codes!');
+                }}
+                className="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider"
+              >
+                Copy All 10 Codes
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBatchModal(false)}
+                className="flex-1 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-black uppercase tracking-wider"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Student Modal */}
+      {showCreateStudentModal && (
+        <div className="fixed inset-0 z-[115] flex items-center justify-center p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-slate-800 border border-slate-700 w-full max-w-lg rounded-[2.5rem] p-8 md:p-10 shadow-2xl">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-black text-white tracking-tight">Create Student Account</h2>
+                <p className="text-slate-400 text-sm mt-1">
+                  Generates a unique 5-character alphanumeric login code.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateStudentModal(false)}
+                className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            {createdStudentResult ? (
+              <div className="space-y-6 text-center">
+                <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3">
+                  <div className="text-xs font-black uppercase tracking-widest text-emerald-400">
+                    Student Created: {createdStudentResult.fullName}
+                  </div>
+                  <div className="text-4xl font-mono font-black tracking-[0.35em] text-white py-2">
+                    {createdStudentResult.loginCode}
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    Share this 5-character code with the student so they can sign in without an email or password.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(createdStudentResult.loginCode);
+                      toast.success('5-character code copied!');
+                    }}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider"
+                  >
+                    Copy Login Code
+                  </button>
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setCreatedStudentResult(null)}
+                    className="flex-1 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider"
+                  >
+                    Create Another
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateStudentModal(false)}
+                    className="flex-1 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-black uppercase tracking-wider"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleCreateStudent} className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                    Student Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={studentFullName}
+                    onChange={(e) => setStudentFullName(e.target.value)}
+                    placeholder="e.g. Chinedu Okoro"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-medium"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                      Class / Grade
+                    </label>
+                    <select
+                      value={studentGrade}
+                      onChange={(e) => setStudentGrade(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-emerald-500 font-bold"
+                    >
+                      {['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6', 'JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3', 'Independent'].map((g) => (
+                        <option key={g} value={g}>{g}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                      School Name
+                    </label>
+                    <input
+                      type="text"
+                      value={isSchoolContext ? (userData?.schoolName || 'Independent') : studentSchool}
+                      disabled={isSchoolContext}
+                      onChange={(e) => setStudentSchool(e.target.value)}
+                      placeholder="Independent"
+                      className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-medium disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                    Email (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    value={studentEmail}
+                    onChange={(e) => setStudentEmail(e.target.value)}
+                    placeholder="Leave blank to auto-generate"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                    Password (Optional — min 8 chars)
+                  </label>
+                  <input
+                    type="password"
+                    minLength={8}
+                    value={studentPassword}
+                    onChange={(e) => setStudentPassword(e.target.value)}
+                    placeholder="Leave blank for code-only login"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-5 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-medium"
+                  />
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateStudentModal(false)}
+                    className="flex-1 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-black uppercase tracking-wider"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isCreatingStudent}
+                    className="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-600/20 disabled:opacity-50"
+                  >
+                    {isCreatingStudent ? 'Creating...' : 'Create & Generate Code'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* School Stats Modal */}
       {showStatsModal && (
@@ -503,8 +881,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               <button
                                 onClick={() => handleToggleSchoolSuspension(school._id, school.name, !!school.isSuspended)}
                                 className={`p-3 rounded-xl transition-all shadow-sm group/btn ${school.isSuspended
-                                    ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white'
-                                    : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white'
+                                  ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white'
+                                  : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white'
                                   }`}
                                 title={school.isSuspended ? 'Restore Institution' : 'Suspend Institution'}
                               >
@@ -716,6 +1094,37 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
         </div>
       </div>
 
+      {/* Student Code & Profile Status Quick Filters */}
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-black uppercase tracking-widest text-slate-400 mr-2">
+          Code Registry Filters:
+        </span>
+        {(
+          [
+            { id: 'all', label: 'All Users' },
+            { id: 'code_only', label: 'All With Code' },
+            { id: 'unupdated', label: 'Code · Profile Not Updated' },
+            { id: 'given_out', label: 'Code · Given Out' },
+            { id: 'not_given_out', label: 'Code · Not Given Out Yet' },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => {
+              setPage(1);
+              setCodeFilter(item.id);
+            }}
+            className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition ${codeFilter === item.id
+                ? 'bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/20'
+                : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:text-white hover:border-slate-500'
+              }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {/* Pending Trainers Banner */}
       {users.some(u => u.isInstructorPending && !u.isInstructor) && (
         <div className="mb-8 p-8 bg-amber-500/10 border-2 border-dashed border-amber-500/30 rounded-[2.5rem] animate-in slide-in-from-top-4 duration-500">
@@ -817,8 +1226,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                 disabled={isUpdatingRole}
                 onClick={confirmToggleRole}
                 className={`flex-1 py-3.5 font-black rounded-xl transition uppercase tracking-widest text-[10px] text-white disabled:opacity-50 ${pendingRoleChange.role === 'isAdmin'
-                    ? 'bg-rose-600 hover:bg-rose-500'
-                    : 'bg-indigo-600 hover:bg-indigo-500'
+                  ? 'bg-rose-600 hover:bg-rose-500'
+                  : 'bg-indigo-600 hover:bg-indigo-500'
                   }`}
               >
                 {isUpdatingRole ? 'Updating...' : 'Confirm Change'}
@@ -877,8 +1286,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                             {/* Online / Offline status badge on avatar */}
                             <span
                               className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-900 flex items-center justify-center ${statusInfo.isOnline
-                                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
-                                  : 'bg-slate-600'
+                                ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
+                                : 'bg-slate-600'
                                 }`}
                               title={statusInfo.isOnline ? 'Online' : statusInfo.subText}
                             >
@@ -890,8 +1299,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               <p className="text-white font-bold group-hover:text-indigo-400 transition-colors">{user.fullName || (user as any).FullName || 'Unknown User'}</p>
                               <span
                                 className={`px-2 py-0.5 text-[8px] font-black uppercase tracking-wider rounded-full border flex items-center gap-1.5 ${statusInfo.isOnline
-                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
-                                    : 'bg-slate-800/80 text-slate-400 border-slate-700/60'
+                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+                                  : 'bg-slate-800/80 text-slate-400 border-slate-700/60'
                                   }`}
                               >
                                 <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.isOnline ? 'bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-slate-500'}`} />
@@ -902,6 +1311,37 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               )}
                             </div>
                             <p className="text-slate-500 text-xs font-medium">{user.email}</p>
+                            {user.loginCode && (
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(user.loginCode!);
+                                    toast.success(`Copied code ${user.loginCode}`);
+                                  }}
+                                  title="Click to copy 5-character student login code"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold hover:bg-emerald-500/20 transition"
+                                >
+                                  <span>CODE: {user.loginCode}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleCodeGivenOut(user)}
+                                  title="Click to toggle whether this code has been handed over to a student"
+                                  className={`px-2 py-0.5 rounded-md border text-[10px] font-black uppercase tracking-wider transition ${user.codeGivenOut
+                                      ? 'bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25'
+                                      : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+                                    }`}
+                                >
+                                  {user.codeGivenOut ? '✓ Given Out' : 'Not Given Out'}
+                                </button>
+                                {user.needsProfileSetup && (
+                                  <span className="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[10px] font-bold">
+                                    Profile Pending
+                                  </span>
+                                )}
+                              </div>
+                            )}
                             {!statusInfo.isOnline && (
                               <p className="text-[10px] text-slate-500 font-semibold mt-0.5">
                                 Last active: <span className="text-slate-400">{statusInfo.subText}</span>
@@ -946,8 +1386,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                       <td className="px-10 py-6">
                         <div className="flex items-center space-x-2">
                           <span className={`text-sm font-black ${(user.averageScore || 0) >= 90 ? 'text-emerald-400' :
-                              (user.averageScore || 0) >= 70 ? 'text-indigo-400' :
-                                (user.averageScore || 0) > 0 ? 'text-amber-400' : 'text-slate-600'
+                            (user.averageScore || 0) >= 70 ? 'text-indigo-400' :
+                              (user.averageScore || 0) > 0 ? 'text-amber-400' : 'text-slate-600'
                             }`}>
                             {user.averageScore ? `${user.averageScore}%` : 'N/A'}
                           </span>
@@ -968,8 +1408,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               <button
                                 onClick={() => requestToggleRole(user, 'isAdmin', user.isAdmin)}
                                 className={`w-[110px] text-center px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isAdmin
-                                    ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 hover:bg-rose-500/30'
-                                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-rose-400 hover:border-rose-500/30'
+                                  ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 hover:bg-rose-500/30'
+                                  : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-rose-400 hover:border-rose-500/30'
                                   }`}
                               >
                                 Admin
@@ -977,8 +1417,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               <button
                                 onClick={() => requestToggleRole(user, 'isSchoolAdmin', !!user.isSchoolAdmin)}
                                 className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isSchoolAdmin
-                                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30'
-                                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
+                                  ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30'
+                                  : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
                                   }`}
                               >
                                 School Admin
@@ -986,8 +1426,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                               <button
                                 onClick={() => requestToggleRole(user, 'isInstructor', !!user.isInstructor)}
                                 className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isInstructor
-                                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30'
-                                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-emerald-400 hover:border-emerald-500/30'
+                                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30'
+                                  : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-emerald-400 hover:border-emerald-500/30'
                                   }`}
                               >
                                 Instructor
@@ -996,8 +1436,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                                 <button
                                   onClick={() => requestToggleRole(user, 'isInstructor', false)}
                                   className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all ${user.isInstructorPending
-                                      ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30 animate-pulse active:scale-95'
-                                      : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
+                                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 hover:bg-amber-500/30 animate-pulse active:scale-95'
+                                    : 'bg-slate-800 text-slate-500 border-slate-700 hover:text-amber-400 hover:border-amber-500/30'
                                     }`}
                                 >
                                   Approve Trainer
@@ -1112,8 +1552,8 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ userData, isSchoolContext }) =>
                     key={p}
                     onClick={() => setPage(p as number)}
                     className={`w-9 h-9 rounded-xl font-black text-xs transition-all ${page === p
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-                        : 'bg-slate-800 border border-slate-700 text-slate-400 hover:bg-slate-700'
+                      ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                      : 'bg-slate-800 border border-slate-700 text-slate-400 hover:bg-slate-700'
                       }`}
                   >
                     {p}

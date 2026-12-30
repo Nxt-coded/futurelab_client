@@ -216,6 +216,9 @@ const App: React.FC = () => {
         const data = await response.json();
         setUserData(data);
         localStorage.setItem("userData", JSON.stringify(data));
+        if (data?.needsProfileSetup) {
+          setActiveTab("Settings");
+        }
       } else if (response.status === 401 || response.status === 403 || response.status === 404) {
         forceLogoutAndRefresh("Your account is no longer active. You have been logged out.");
       }
@@ -248,6 +251,9 @@ const App: React.FC = () => {
             setUserData(data);
             localStorage.setItem("userData", JSON.stringify(data));
             setIsAuthenticated(true);
+            if (data?.needsProfileSetup) {
+              setActiveTab("Settings");
+            }
           } else if (response.status === 401 || response.status === 403 || response.status === 404) {
             forceLogoutAndRefresh("Your account has been removed or deactivated.");
           }

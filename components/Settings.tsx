@@ -159,6 +159,24 @@ const Settings: React.FC<SettingsProps> = ({ userData, onUpdate }) => {
         <p className="text-slate-400 text-lg font-medium">Manage your profile and account preferences.</p>
       </div>
 
+      {userData?.needsProfileSetup && (
+        <div className="mb-8 p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-xs font-black uppercase tracking-widest text-emerald-400">
+              Complete Your Student Profile
+            </div>
+            <p className="text-sm text-slate-200 leading-relaxed">
+              Welcome to FutureLab! You signed in with your 5-character student code. Please update your real <strong>Full Name</strong>, <strong>Class / Grade</strong>, and <strong>School</strong> below and click <strong>Save Changes</strong>.
+            </p>
+          </div>
+          {userData.loginCode && (
+            <span className="shrink-0 px-4 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 font-mono text-sm font-black tracking-widest text-emerald-300">
+              CODE: {userData.loginCode}
+            </span>
+          )}
+        </div>
+      )}
+
       <div className="space-y-8">
         {/* Appearance / Theme Mode Card */}
         <div className="bg-slate-800/50 border border-slate-700/50 rounded-3xl p-6 md:p-8">

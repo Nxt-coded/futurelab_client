@@ -125,6 +125,9 @@ export interface User {
   isSchoolAdmin?: boolean;
   grade?: string;
   schoolName?: string;
+  loginCode?: string;
+  needsProfileSetup?: boolean;
+  codeGivenOut?: boolean;
   avatarUrl?: string;
   createdAt: string;
   totalXP?: number;
